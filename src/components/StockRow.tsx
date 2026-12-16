@@ -2,35 +2,30 @@ import { router } from "expo-router";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StockProfile } from "@/types";
-import { formatPrice } from "@/utils/format";
+import { formatPct, formatPrice } from "@/utils/format";
 import { getMood } from "@/utils/mood";
-import { ChangePill, MoodBadge } from "./ui";
 
-export function StockRow({ stock, right }: { stock: StockProfile; right?: React.ReactNode }) {
+/** Minimal list row: ticker + name + mood on the left, price + change on the right. */
+export function StockRow({ stock, right, last }: { stock: StockProfile; right?: React.ReactNode; last?: boolean }) {
   const mood = getMood(stock);
+  const d = stock.changes["1D"];
+  const color = d > 0.005 ? "text-bull" : d < -0.005 ? "text-bear" : "text-ink-soft dark:text-slate-400";
   return (
     <Pressable
       onPress={() => router.push(`/stock/${stock.symbol}`)}
-      className="mb-3 flex-row items-center rounded-3xl bg-white p-4 active:opacity-80 dark:bg-night-card"
+      className={`flex-row items-center py-4 active:opacity-60 ${last ? "" : "border-b border-slate-100 dark:border-night-line"}`}
       accessibilityRole="button"
-      accessibilityLabel={`${stock.symbol} ${stock.nameTh} ราคา ${stock.price}`}
+      accessibilityLabel={`${stock.symbol} ${stock.nameTh} ราคา ${stock.price} ${formatPct(d)}`}
     >
-      <View className="mr-3 h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-night">
-        <Text className="text-2xl">{stock.logoEmoji}</Text>
-      </View>
       <View className="flex-1">
-        <View className="flex-row items-center">
-          <Text className="text-lg font-bold text-ink dark:text-white">{stock.symbol}</Text>
-          <Text className="ml-2 text-xs text-ink-soft dark:text-slate-400">{stock.market === "US" ? "🇺🇸" : "🇹🇭"}</Text>
-        </View>
-        <Text className="mb-1.5 text-sm text-ink-soft dark:text-slate-400" numberOfLines={1}>
-          {stock.nameTh}
+        <Text className="text-[17px] font-bold text-ink dark:text-white">{stock.symbol}</Text>
+        <Text className="mt-0.5 text-sm text-ink-soft dark:text-slate-400" numberOfLines={1}>
+          {stock.nameTh} · {mood.label}
         </Text>
-        <MoodBadge mood={mood} />
       </View>
       <View className="items-end">
-        <Text className="mb-1.5 text-lg font-bold text-ink dark:text-white">{formatPrice(stock.price, stock.currency)}</Text>
-        <ChangePill value={stock.changes["1D"]} />
+        <Text className="text-[17px] font-semibold text-ink dark:text-white">{formatPrice(stock.price, stock.currency)}</Text>
+        <Text className={`mt-0.5 text-sm font-semibold ${color}`}>{formatPct(d)}</Text>
       </View>
       {right}
     </Pressable>

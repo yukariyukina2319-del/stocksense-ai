@@ -11,14 +11,14 @@ export const SENTIMENT_META: Record<Sentiment, { label: string; en: string; emoj
 };
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <View className={`rounded-3xl bg-white p-4 shadow-sm dark:bg-night-card ${className}`}>{children}</View>;
+  return <View className={`rounded-2xl bg-slate-50 p-4 dark:bg-night-card ${className}`}>{children}</View>;
 }
 
 export function SectionTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
-    <View className="mb-3 mt-6 flex-row items-end justify-between px-1">
+    <View className="mb-2 mt-8 flex-row items-end justify-between">
       <View className="flex-1">
-        <Text className="text-xl font-bold text-ink dark:text-white">{title}</Text>
+        <Text className="text-lg font-bold text-ink dark:text-white">{title}</Text>
         {subtitle ? <Text className="mt-0.5 text-sm text-ink-soft dark:text-slate-400">{subtitle}</Text> : null}
       </View>
       {right}
@@ -137,7 +137,7 @@ export function IconButton({ name, onPress, label, badge }: { name: keyof typeof
       onPress={onPress}
       accessibilityLabel={label}
       hitSlop={8}
-      className="ml-2 h-11 w-11 items-center justify-center rounded-full bg-white dark:bg-night-card"
+      className="ml-2 h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
     >
       <Ionicons name={name} size={22} color="#3B6EF6" />
       {badge ? <View className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-bear" /> : null}

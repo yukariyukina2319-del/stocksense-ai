@@ -47,7 +47,7 @@ export default function AlertsScreen() {
         <View className="mb-2 flex-row items-center pt-2">
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-white dark:bg-night-card"
+            className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
             accessibilityLabel="ย้อนกลับ"
           >
             <Ionicons name="chevron-back" size={24} color="#3B6EF6" />
@@ -63,7 +63,7 @@ export default function AlertsScreen() {
           <Text className="ml-2 text-base font-bold text-white">ทดลองส่งแจ้งเตือน</Text>
         </Pressable>
 
-        <SectionTitle title="📲 หน้าจอล็อก (ตัวอย่าง)" />
+        <SectionTitle title="หน้าจอล็อก (ตัวอย่าง)" />
         <View className="rounded-[32px] bg-slate-800 p-3 dark:bg-black">
           <Text className="mb-1 mt-2 text-center text-4xl font-light text-white">
             {new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
@@ -76,7 +76,7 @@ export default function AlertsScreen() {
           ))}
         </View>
 
-        <SectionTitle title="⚙️ เลือกหุ้นที่ต้องการให้แจ้งเตือน" />
+        <SectionTitle title="เลือกหุ้นที่ต้องการให้แจ้งเตือน" />
         <Card>
           {watchlist.map((s, i) => (
             <View key={s} className={`flex-row items-center py-3 ${i < watchlist.length - 1 ? "border-b border-slate-100 dark:border-night-line" : ""}`}>

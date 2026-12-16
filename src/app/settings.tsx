@@ -58,7 +58,7 @@ export default function SettingsScreen() {
         <Text className="flex-1 text-2xl font-extrabold text-ink dark:text-white">ตั้งค่า</Text>
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          className="h-11 w-11 items-center justify-center rounded-full bg-white dark:bg-night-card"
+          className="h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
           accessibilityLabel="ปิด"
         >
           <Ionicons name="close" size={24} color="#3B6EF6" />
@@ -67,7 +67,7 @@ export default function SettingsScreen() {
 
       <Disclaimer />
 
-      <SectionTitle title="🎨 การแสดงผล" />
+      <SectionTitle title="การแสดงผล" />
       <Card>
         <Text className="mb-2 text-base font-semibold text-ink dark:text-white">ธีม</Text>
         <Segmented<ThemeMode>
@@ -88,7 +88,7 @@ export default function SettingsScreen() {
         </View>
       </Card>
 
-      <SectionTitle title="🔌 แหล่งข้อมูล" subtitle="เริ่มต้นด้วยข้อมูลจำลอง ใช้งานได้ทันทีโดยไม่ต้องมีเซิร์ฟเวอร์" />
+      <SectionTitle title="แหล่งข้อมูล" subtitle="เริ่มต้นด้วยข้อมูลจำลอง ใช้งานได้ทันทีโดยไม่ต้องมีเซิร์ฟเวอร์" />
       <Card>
         <Segmented<DataSourceMode>
           value={s.dataSource}
@@ -115,7 +115,7 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <SectionTitle title="🔑 API Keys" subtitle="เก็บอย่างปลอดภัยในเครื่อง (Keychain / Keystore)" />
+      <SectionTitle title="API Keys" subtitle="เก็บอย่างปลอดภัยในเครื่อง (Keychain / Keystore)" />
       <Card>
         <KeyInput
           label="Finnhub API Key"
@@ -165,7 +165,7 @@ export default function SettingsScreen() {
         </Pressable>
       </Card>
 
-      <SectionTitle title="ℹ️ เกี่ยวกับแอป" />
+      <SectionTitle title="เกี่ยวกับแอป" />
       <Card>
         <Text className="text-base text-ink dark:text-white">StockSense AI · เวอร์ชัน {Constants.expoConfig?.version ?? "1.0.0"}</Text>
         <Text className="mt-1 text-sm leading-6 text-ink-soft dark:text-slate-400">

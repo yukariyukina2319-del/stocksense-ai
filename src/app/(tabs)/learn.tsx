@@ -72,7 +72,7 @@ export default function LearnScreen() {
         </View>
       </Card>
 
-      <SectionTitle title="📚 บทเรียน 1 นาที" />
+      <SectionTitle title="บทเรียน 1 นาที" />
       {LESSONS.map((l) => (
         <Card key={l.title} className="mb-3">
           <Text className="mb-1 text-2xl">{l.emoji}</Text>
@@ -81,7 +81,7 @@ export default function LearnScreen() {
         </Card>
       ))}
 
-      <SectionTitle title="🔔 การแจ้งเตือนแบบบอกสาเหตุ" />
+      <SectionTitle title="การแจ้งเตือนแบบบอกสาเหตุ" />
       <Pressable onPress={() => router.push("/alerts")} className="mb-2 flex-row items-center rounded-3xl bg-brand-500 p-4 active:opacity-80">
         <Text className="mr-3 text-3xl">📲</Text>
         <View className="flex-1">
@@ -91,16 +91,16 @@ export default function LearnScreen() {
         <Text className="text-xl text-white">›</Text>
       </Pressable>
 
-      <SectionTitle title="📖 คลังคำศัพท์" subtitle={`${GLOSSARY.length} คำที่มือใหม่เจอบ่อย`} />
+      <SectionTitle title="คลังคำศัพท์" subtitle={`${GLOSSARY.length} คำที่มือใหม่เจอบ่อย`} />
       <TextInput
         value={query}
         onChangeText={setQuery}
         placeholder="ค้นหาคำศัพท์ เช่น ปันผล"
         placeholderTextColor="#94A3B8"
-        className="mb-3 rounded-2xl bg-white px-4 py-4 text-base text-ink dark:bg-night-card dark:text-white"
+        className="mb-3 rounded-2xl bg-slate-50 px-4 py-4 text-base text-ink dark:bg-night-card dark:text-white"
       />
       {terms.map((t) => (
-        <Pressable key={t.id} onPress={() => showTerm(t.id)} className="mb-2 rounded-2xl bg-white p-4 active:opacity-80 dark:bg-night-card">
+        <Pressable key={t.id} onPress={() => showTerm(t.id)} className="mb-2 rounded-2xl bg-slate-50 p-4 active:opacity-80 dark:bg-night-card">
           <Text className="mb-1 text-base font-bold text-ink dark:text-white">{t.term}</Text>
           <Text className="text-sm leading-6 text-ink-soft dark:text-slate-400">{t.short}</Text>
         </Pressable>

@@ -1,19 +1,21 @@
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, FlatList, Pressable, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useSettings } from "@/context/SettingsContext";
 import type { DailyBrief, DailyBriefCard } from "@/types";
-import { SENTIMENT_META } from "./ui";
 
 const STORY_MS = 7000;
+const HEIGHT = 230;
 
-const CARD_BG: Record<DailyBriefCard["effect"], string> = {
-  bullish: "#15803D",
-  bearish: "#B91C1C",
-  neutral: "#475569",
+const EFFECT: Record<DailyBriefCard["effect"], { color: string }> = {
+  bullish: { color: "#16A34A" },
+  bearish: { color: "#DC2626" },
+  neutral: { color: "#64748B" },
 };
 
-/** IG-style swipeable "3 เรื่องต้องรู้วันนี้" — auto-advances, tap left/right or swipe. */
+/** Swipeable "3 เรื่องต้องรู้วันนี้" — auto-advances like stories; tap left/right edge or swipe. */
 export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
+  const { isDark } = useSettings();
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -46,25 +48,25 @@ export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
     if (i !== index) setIndex(i);
   };
 
-  const overall = SENTIMENT_META[brief.overall];
+  const track = isDark ? "#1F2A40" : "#E2E8F0";
+  const fill = isDark ? "#E2E8F0" : "#0F172A";
 
   return (
     <View>
-      <View className="mb-3 flex-row items-center rounded-2xl bg-white px-4 py-3 dark:bg-night-card">
-        <Text className="mr-2 text-2xl">{brief.overall === "bullish" ? "🌤️" : brief.overall === "bearish" ? "🌧️" : "⛅"}</Text>
-        <View className="flex-1">
-          <Text className="text-xs text-ink-soft dark:text-slate-400">ภาพรวมข่าววันนี้ต่อตลาดหุ้น</Text>
-          <Text className="text-[15px] font-bold leading-6" style={{ color: overall.color }}>
-            {brief.overallText}
-          </Text>
-        </View>
+      <View className="mb-3 flex-row">
+        {brief.cards.map((c, i) => (
+          <View key={c.id} style={{ backgroundColor: track }} className="mx-0.5 h-[3px] flex-1 overflow-hidden rounded-full">
+            {i < index ? <View style={{ backgroundColor: fill, height: 3 }} /> : null}
+            {i === index ? (
+              <Animated.View
+                style={{ height: 3, backgroundColor: fill, width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }}
+              />
+            ) : null}
+          </View>
+        ))}
       </View>
 
-      <View
-        className="overflow-hidden rounded-3xl"
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: 300 }}
-      >
+      <View className="overflow-hidden rounded-2xl bg-slate-50 dark:bg-night-card" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: HEIGHT }}>
         {width > 0 ? (
           <FlatList
             ref={listRef}
@@ -77,72 +79,41 @@ export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
             onScrollBeginDrag={() => setPaused(true)}
             onScrollEndDrag={() => setPaused(false)}
             getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-            renderItem={({ item, index: i }) => (
-              <Pressable
-                style={{ width, height: 300, backgroundColor: CARD_BG[item.effect] }}
-                className="px-5 pb-5 pt-9"
-                onPressIn={() => setPaused(true)}
-                onPressOut={() => setPaused(false)}
-                onPress={(e) => {
-                  const x = e.nativeEvent.locationX;
-                  if (x < width / 3) goTo(i - 1);
-                  else goTo(i + 1);
-                }}
-                accessibilityLabel={`เรื่องที่ ${i + 1}: ${item.title}`}
-              >
-                <Text className="mb-1 text-xs font-semibold text-white/80">
-                  เรื่องต้องรู้วันนี้ {i + 1}/{total} · {brief.dateLabel}
-                </Text>
-                <Text className="mb-2 text-2xl font-extrabold leading-9 text-white">
-                  {item.emoji} {item.title}
-                </Text>
-                <Text className="mb-3 text-base leading-7 text-white/95" numberOfLines={3}>
-                  {item.summary}
-                </Text>
-                <View className="mt-auto">
-                  <View className="flex-row items-center self-start rounded-full bg-white/20 px-3 py-1.5">
-                    <Text className="text-sm font-bold text-white">
-                      {item.effect === "bullish" ? "👍 ส่งผลดี: " : item.effect === "bearish" ? "👎 ส่งผลเสีย: " : "🤔 ผลกลาง ๆ: "}
+            renderItem={({ item, index: i }) => {
+              const effect = EFFECT[item.effect];
+              return (
+                <Pressable
+                  style={{ width, height: HEIGHT }}
+                  className="p-5"
+                  onPressIn={() => setPaused(true)}
+                  onPressOut={() => setPaused(false)}
+                  onPress={(e) => (e.nativeEvent.locationX < width / 3 ? goTo(i - 1) : goTo(i + 1))}
+                  accessibilityLabel={`เรื่องที่ ${i + 1}: ${item.title}`}
+                >
+                  <Text className="mb-2 text-xs text-ink-soft dark:text-slate-500">
+                    {i + 1}/{total}
+                  </Text>
+                  <Text className="mb-2 text-xl font-bold leading-8 text-ink dark:text-white">{item.title}</Text>
+                  <Text className="text-[15px] leading-6 text-ink-soft dark:text-slate-300" numberOfLines={3}>
+                    {item.summary}
+                  </Text>
+                  <View className="mt-auto flex-row items-center">
+                    <View style={{ backgroundColor: effect.color }} className="mr-2 h-2 w-2 rounded-full" />
+                    <Text className="flex-1 text-sm font-semibold" style={{ color: effect.color }} numberOfLines={1}>
                       {item.effectText}
                     </Text>
+                    {item.relatedSymbols[0] ? (
+                      <Pressable onPress={() => router.push(`/stock/${item.relatedSymbols[0]}`)} hitSlop={8} className="ml-2">
+                        <Text className="text-sm font-semibold text-brand-600 dark:text-brand-100">{item.relatedSymbols[0]} →</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
-                  {item.relatedSymbols.length ? (
-                    <View className="mt-2 flex-row">
-                      {item.relatedSymbols.slice(0, 3).map((sym) => (
-                        <Pressable
-                          key={sym}
-                          onPress={() => router.push(`/stock/${sym}`)}
-                          className="mr-2 rounded-full bg-white px-3 py-1.5"
-                          hitSlop={6}
-                        >
-                          <Text className="text-sm font-bold" style={{ color: CARD_BG[item.effect] }}>
-                            ดู {sym} →
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                  ) : null}
-                </View>
-              </Pressable>
-            )}
+                </Pressable>
+              );
+            }}
           />
         ) : null}
-
-        {/* progress bars */}
-        <View className="absolute left-4 right-4 top-3 flex-row" pointerEvents="none">
-          {brief.cards.map((c, i) => (
-            <View key={c.id} className="mx-0.5 h-1 flex-1 overflow-hidden rounded-full bg-white/35">
-              {i < index ? <View className="h-1 w-full bg-white" /> : null}
-              {i === index ? (
-                <Animated.View
-                  style={{ height: 4, backgroundColor: "#FFFFFF", width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }}
-                />
-              ) : null}
-            </View>
-          ))}
-        </View>
       </View>
-      <Text className="mt-2 text-center text-xs text-ink-soft dark:text-slate-500">ปัดซ้าย-ขวา หรือแตะขอบการ์ดเพื่อเปลี่ยนเรื่อง</Text>
     </View>
   );
 }

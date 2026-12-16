@@ -16,7 +16,7 @@ export function Screen({
   edges?: ("top" | "bottom")[];
 }) {
   return (
-    <SafeAreaView edges={edges} className="flex-1 bg-slate-50 dark:bg-night">
+    <SafeAreaView edges={edges} className="flex-1 bg-white dark:bg-night">
       {scroll ? (
         <ScrollView
           className="flex-1"

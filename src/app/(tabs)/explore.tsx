@@ -42,7 +42,7 @@ export default function ExploreScreen() {
       <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">ค้นหาหุ้น</Text>
       <Text className="mb-4 text-sm text-ink-soft dark:text-slate-400">พิมพ์ชื่อย่อ ชื่อบริษัท หรือหมวด เช่น “น้ำมัน” “AI” “ท่องเที่ยว”</Text>
 
-      <View className="mb-3 flex-row items-center rounded-2xl bg-white px-4 dark:bg-night-card">
+      <View className="mb-3 flex-row items-center rounded-2xl bg-slate-50 px-4 dark:bg-night-card">
         <Ionicons name="search" size={20} color="#94A3B8" />
         <TextInput
           value={query}
@@ -70,19 +70,19 @@ export default function ExploreScreen() {
 
       {!debounced ? (
         <>
-          <SectionTitle title="⚡ ค้นหาด่วน" />
+          <SectionTitle title="ค้นหาด่วน" />
           <View className="flex-row flex-wrap">
             {QUICK.map((s) => (
               <Pressable
                 key={s}
                 onPress={() => router.push(`/stock/${s}`)}
-                className="mb-2 mr-2 rounded-2xl bg-white px-4 py-3 dark:bg-night-card"
+                className="mb-2 mr-2 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-night-card"
               >
                 <Text className="text-base font-bold text-ink dark:text-white">{s}</Text>
               </Pressable>
             ))}
           </View>
-          <SectionTitle title="🔥 ขยับแรงวันนี้" subtitle="หุ้นที่ราคาเปลี่ยนมากที่สุด ลองกดดูว่าเพราะข่าวอะไร" />
+          <SectionTitle title="ขยับแรงวันนี้" subtitle="หุ้นที่ราคาเปลี่ยนมากที่สุด ลองกดดูว่าเพราะข่าวอะไร" />
           {movers.map((s) => (
             <StockRow key={`m-${s.symbol}`} stock={s} />
           ))}
@@ -116,7 +116,7 @@ export default function ExploreScreen() {
         );
       })}
       {results.data?.extra.map((r) => (
-        <View key={`x-${r.symbol}`} className="mb-2 flex-row items-center rounded-2xl bg-white p-4 dark:bg-night-card">
+        <View key={`x-${r.symbol}`} className="mb-2 flex-row items-center rounded-2xl bg-slate-50 p-4 dark:bg-night-card">
           <Text className="mr-3 text-base font-bold text-ink dark:text-white">{r.symbol}</Text>
           <Text className="flex-1 text-sm text-ink-soft dark:text-slate-400" numberOfLines={1}>{r.name}</Text>
           <Pressable onPress={() => router.push(`/stock/${r.symbol}`)}>

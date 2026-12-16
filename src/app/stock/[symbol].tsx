@@ -111,7 +111,7 @@ export default function StockDetailScreen() {
         </View>
       </Card>
 
-      <SectionTitle title="🧐 ทำไมหุ้นถึงขยับ?" subtitle={`ข่าวที่ปักหมุดบนกราฟช่วง ${RANGE_CONFIG[range].label}`} />
+      <SectionTitle title="ทำไมหุ้นถึงขยับ?" subtitle={`ข่าวที่ปักหมุดบนกราฟช่วง ${RANGE_CONFIG[range].label}`} />
       {newsInRange.length === 0 ? (
         <Card>
           <Text className="text-base text-ink-soft dark:text-slate-400">ช่วงนี้ยังไม่มีข่าวสำคัญ ลองเปลี่ยนเป็น 1W, 1M หรือ 1Y</Text>
@@ -120,7 +120,7 @@ export default function StockDetailScreen() {
       {newsInRange.map((n) => {
         const meta = SENTIMENT_META[n.explanation.sentiment];
         return (
-          <Pressable key={n.id} onPress={() => setOpenNews(n)} className="mb-3 flex-row rounded-3xl bg-white p-4 active:opacity-80 dark:bg-night-card">
+          <Pressable key={n.id} onPress={() => setOpenNews(n)} className="mb-3 flex-row rounded-2xl bg-slate-50 p-4 active:opacity-80 dark:bg-night-card">
             <View style={{ backgroundColor: meta.color }} className="mr-3 mt-1 h-9 w-9 items-center justify-center rounded-full">
               <Ionicons name="newspaper" size={16} color="#fff" />
             </View>
@@ -134,7 +134,7 @@ export default function StockDetailScreen() {
         );
       })}
 
-      <SectionTitle title="🏢 รู้จักบริษัทนี้" />
+      <SectionTitle title="รู้จักบริษัทนี้" />
       <Card>
         <Text className="mb-4 text-base leading-7 text-ink dark:text-slate-200">{s.about}</Text>
         <Metric label={<Term id="marketcap">Market Cap</Term>} value={s.marketCap} />
@@ -175,7 +175,7 @@ function BackBar({ title, right }: { title: string; right?: React.ReactNode }) {
     <View className="mb-2 flex-row items-center pt-2">
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-        className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-white dark:bg-night-card"
+        className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
         accessibilityLabel="ย้อนกลับ"
       >
         <Ionicons name="chevron-back" size={24} color="#3B6EF6" />
