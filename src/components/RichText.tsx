@@ -6,24 +6,25 @@ import { findTerm } from "@/data/glossary";
 
 const MARKER = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
-const termStyle = {
+const termStyle = (isDark: boolean) => ({
   textDecorationLine: "underline" as const,
   // iOS & web support dashed underlines; Android falls back to a solid underline.
   textDecorationStyle: Platform.OS === "android" ? ("solid" as const) : ("dashed" as const),
-  textDecorationColor: "#3B6EF6",
-  color: "#3B6EF6",
-};
+  textDecorationColor: isDark ? "#A1A1AA" : "#71717A",
+  color: isDark ? "#FAFAFA" : "#18181B",
+  fontWeight: "600" as const,
+});
 
 /** Inline glossary word. Dashed underline + tap to define when Beginner Mode is on. */
 export function Term({ id, children, className }: { id: string; children?: React.ReactNode; className?: string }) {
-  const { beginnerMode } = useSettings();
+  const { beginnerMode, isDark } = useSettings();
   const { showTerm } = useGlossary();
   const label = children ?? findTerm(id)?.term ?? id;
   if (!beginnerMode) return <Text className={className}>{label}</Text>;
   return (
     <Text
       className={className}
-      style={termStyle}
+      style={termStyle(isDark)}
       onPress={() => showTerm(id)}
       accessibilityRole="button"
       accessibilityHint="แตะเพื่อดูความหมาย"

@@ -40,15 +40,15 @@ export default function ExploreScreen() {
   return (
     <Screen>
       <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">ค้นหาหุ้น</Text>
-      <Text className="mb-4 text-sm text-ink-soft dark:text-slate-400">พิมพ์ชื่อย่อ ชื่อบริษัท หรือหมวด เช่น “น้ำมัน” “AI” “ท่องเที่ยว”</Text>
+      <Text className="mb-4 text-sm text-ink-soft dark:text-zinc-400">พิมพ์ชื่อย่อ ชื่อบริษัท หรือหมวด เช่น “น้ำมัน” “AI” “ท่องเที่ยว”</Text>
 
-      <View className="mb-3 flex-row items-center rounded-2xl bg-slate-50 px-4 dark:bg-night-card">
-        <Ionicons name="search" size={20} color="#94A3B8" />
+      <View className="mb-3 flex-row items-center rounded-2xl bg-zinc-50 px-4 dark:bg-night-card">
+        <Ionicons name="search" size={20} color="#A1A1AA" />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder="เช่น AAPL, ปตท., สนามบิน"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor="#A1A1AA"
           autoCapitalize="characters"
           autoCorrect={false}
           className="flex-1 px-3 py-4 text-base text-ink dark:text-white"
@@ -57,7 +57,7 @@ export default function ExploreScreen() {
         />
         {query ? (
           <Pressable onPress={() => setQuery("")} hitSlop={10} accessibilityLabel="ล้างคำค้น">
-            <Ionicons name="close-circle" size={20} color="#94A3B8" />
+            <Ionicons name="close-circle" size={20} color="#A1A1AA" />
           </Pressable>
         ) : null}
       </View>
@@ -76,7 +76,7 @@ export default function ExploreScreen() {
               <Pressable
                 key={s}
                 onPress={() => router.push(`/stock/${s}`)}
-                className="mb-2 mr-2 rounded-2xl bg-slate-50 px-4 py-3 dark:bg-night-card"
+                className="mb-2 mr-2 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-night-card"
               >
                 <Text className="text-base font-bold text-ink dark:text-white">{s}</Text>
               </Pressable>
@@ -108,7 +108,7 @@ export default function ExploreScreen() {
                   className="ml-3"
                   accessibilityLabel={watched ? `เลิกติดตาม ${s.symbol}` : `ติดตาม ${s.symbol}`}
                 >
-                  <Ionicons name={watched ? "star" : "star-outline"} size={26} color={watched ? "#F59E0B" : "#94A3B8"} />
+                  <Ionicons name={watched ? "star" : "star-outline"} size={26} color={watched ? "#71717A" : "#A1A1AA"} />
                 </Pressable>
               }
             />
@@ -116,9 +116,9 @@ export default function ExploreScreen() {
         );
       })}
       {results.data?.extra.map((r) => (
-        <View key={`x-${r.symbol}`} className="mb-2 flex-row items-center rounded-2xl bg-slate-50 p-4 dark:bg-night-card">
+        <View key={`x-${r.symbol}`} className="mb-2 flex-row items-center rounded-2xl bg-zinc-50 p-4 dark:bg-night-card">
           <Text className="mr-3 text-base font-bold text-ink dark:text-white">{r.symbol}</Text>
-          <Text className="flex-1 text-sm text-ink-soft dark:text-slate-400" numberOfLines={1}>{r.name}</Text>
+          <Text className="flex-1 text-sm text-ink-soft dark:text-zinc-400" numberOfLines={1}>{r.name}</Text>
           <Pressable onPress={() => router.push(`/stock/${r.symbol}`)}>
             <Text className="text-sm font-bold text-brand-500">ดู →</Text>
           </Pressable>

@@ -49,22 +49,22 @@ export default function LearnScreen() {
   return (
     <Screen>
       <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">โหมดมือใหม่</Text>
-      <Text className="mb-4 text-sm text-ink-soft dark:text-slate-400">เรียนรู้ศัพท์หุ้นผ่านเรื่องใกล้ตัว ไม่ต้องจำ แค่แตะ</Text>
+      <Text className="mb-4 text-sm text-ink-soft dark:text-zinc-400">เรียนรู้ศัพท์หุ้นผ่านเรื่องใกล้ตัว ไม่ต้องจำ แค่แตะ</Text>
 
       <Card className="mb-2">
         <View className="flex-row items-center">
           <Text className="mr-3 text-3xl">🎓</Text>
           <View className="flex-1">
             <Text className="text-lg font-bold text-ink dark:text-white">แตะเพื่อแปลศัพท์</Text>
-            <Text className="text-sm leading-5 text-ink-soft dark:text-slate-400">
+            <Text className="text-sm leading-5 text-ink-soft dark:text-zinc-400">
               เปิดไว้ คำศัพท์ทั้งแอปจะมีเส้นประ แตะแล้วเด้งคำอธิบาย
             </Text>
           </View>
-          <Switch value={beginnerMode} onValueChange={(v) => update({ beginnerMode: v })} trackColor={{ true: "#3B6EF6" }} />
+          <Switch value={beginnerMode} onValueChange={(v) => update({ beginnerMode: v })} trackColor={{ true: "#52525B", false: "#D4D4D8" }} thumbColor="#FFFFFF" />
         </View>
-        <View className="mt-4 rounded-2xl bg-slate-50 p-4 dark:bg-night">
-          <Text className="mb-1 text-xs font-semibold text-ink-soft dark:text-slate-400">ลองแตะคำสีฟ้าดูสิ 👇</Text>
-          <Text className="text-base leading-7 text-ink dark:text-slate-200">
+        <View className="mt-4 rounded-2xl bg-zinc-50 p-4 dark:bg-night">
+          <Text className="mb-1 text-xs font-semibold text-ink-soft dark:text-zinc-400">ลองแตะคำสีฟ้าดูสิ 👇</Text>
+          <Text className="text-base leading-7 text-ink dark:text-zinc-200">
             หุ้นตัวนี้มี <Term id="pe">P/E</Term> สูง เพราะคนคาดว่า <Term id="eps">EPS</Term> จะโต หลังประกาศ{" "}
             <Term id="earnings">งบไตรมาส</Term> ราคาวิ่งชน <Term id="resistance">แนวต้าน</Term> แล้วย่อลงมาที่{" "}
             <Term id="support">แนวรับ</Term> ส่วน <Term id="marketcap">Market Cap</Term> ยังใหญ่อันดับต้น ๆ ของโลก
@@ -77,7 +77,7 @@ export default function LearnScreen() {
         <Card key={l.title} className="mb-3">
           <Text className="mb-1 text-2xl">{l.emoji}</Text>
           <Text className="mb-1 text-lg font-bold text-ink dark:text-white">{l.title}</Text>
-          <RichText text={l.body} className="text-base leading-7 text-ink dark:text-slate-300" />
+          <RichText text={l.body} className="text-base leading-7 text-ink dark:text-zinc-300" />
         </Card>
       ))}
 
@@ -96,13 +96,13 @@ export default function LearnScreen() {
         value={query}
         onChangeText={setQuery}
         placeholder="ค้นหาคำศัพท์ เช่น ปันผล"
-        placeholderTextColor="#94A3B8"
-        className="mb-3 rounded-2xl bg-slate-50 px-4 py-4 text-base text-ink dark:bg-night-card dark:text-white"
+        placeholderTextColor="#A1A1AA"
+        className="mb-3 rounded-2xl bg-zinc-50 px-4 py-4 text-base text-ink dark:bg-night-card dark:text-white"
       />
       {terms.map((t) => (
-        <Pressable key={t.id} onPress={() => showTerm(t.id)} className="mb-2 rounded-2xl bg-slate-50 p-4 active:opacity-80 dark:bg-night-card">
+        <Pressable key={t.id} onPress={() => showTerm(t.id)} className="mb-2 rounded-2xl bg-zinc-50 p-4 active:opacity-80 dark:bg-night-card">
           <Text className="mb-1 text-base font-bold text-ink dark:text-white">{t.term}</Text>
-          <Text className="text-sm leading-6 text-ink-soft dark:text-slate-400">{t.short}</Text>
+          <Text className="text-sm leading-6 text-ink-soft dark:text-zinc-400">{t.short}</Text>
         </Pressable>
       ))}
     </Screen>

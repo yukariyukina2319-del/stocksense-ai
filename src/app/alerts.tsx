@@ -47,14 +47,14 @@ export default function AlertsScreen() {
         <View className="mb-2 flex-row items-center pt-2">
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-            className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
+            className="mr-2 h-11 w-11 items-center justify-center rounded-full bg-zinc-50 dark:bg-night-card"
             accessibilityLabel="ย้อนกลับ"
           >
-            <Ionicons name="chevron-back" size={24} color="#3B6EF6" />
+            <Ionicons name="chevron-back" size={24} color="#52525B" />
           </Pressable>
           <Text className="flex-1 text-xl font-extrabold text-ink dark:text-white">แจ้งเตือนอัจฉริยะ</Text>
         </View>
-        <Text className="mb-4 text-sm leading-6 text-ink-soft dark:text-slate-400">
+        <Text className="mb-4 text-sm leading-6 text-ink-soft dark:text-zinc-400">
           ตัวอย่างการแจ้งเตือนที่ไม่ได้บอกแค่ตัวเลข แต่บอก “สาเหตุ” ที่ทำให้ราคาขยับทันที แตะการแจ้งเตือนเพื่ออ่านคำอธิบายเต็ม
         </Text>
 
@@ -64,7 +64,7 @@ export default function AlertsScreen() {
         </Pressable>
 
         <SectionTitle title="หน้าจอล็อก (ตัวอย่าง)" />
-        <View className="rounded-[32px] bg-slate-800 p-3 dark:bg-black">
+        <View className="rounded-[32px] bg-zinc-800 p-3 dark:bg-black">
           <Text className="mb-1 mt-2 text-center text-4xl font-light text-white">
             {new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
           </Text>
@@ -79,12 +79,12 @@ export default function AlertsScreen() {
         <SectionTitle title="เลือกหุ้นที่ต้องการให้แจ้งเตือน" />
         <Card>
           {watchlist.map((s, i) => (
-            <View key={s} className={`flex-row items-center py-3 ${i < watchlist.length - 1 ? "border-b border-slate-100 dark:border-night-line" : ""}`}>
+            <View key={s} className={`flex-row items-center py-3 ${i < watchlist.length - 1 ? "border-b border-zinc-100 dark:border-night-line" : ""}`}>
               <Text className="flex-1 text-base font-bold text-ink dark:text-white">{s}</Text>
-              <Switch value={alertSymbols.includes(s)} onValueChange={() => toggleAlert(s)} trackColor={{ true: "#3B6EF6" }} />
+              <Switch value={alertSymbols.includes(s)} onValueChange={() => toggleAlert(s)} trackColor={{ true: "#52525B", false: "#D4D4D8" }} thumbColor="#FFFFFF" />
             </View>
           ))}
-          <Text className="mt-2 text-xs leading-5 text-ink-soft dark:text-slate-500">
+          <Text className="mt-2 text-xs leading-5 text-ink-soft dark:text-zinc-500">
             เวอร์ชันนี้เป็นหน้าจำลอง (Preview) การส่ง Push จริงต้องเชื่อมเซิร์ฟเวอร์ที่ติดตามราคาและ expo-notifications (ดู README)
           </Text>
         </Card>
@@ -109,21 +109,21 @@ function NotificationCard({ alert, onPress, elevated }: { alert: SmartAlert; onP
   return (
     <Pressable
       onPress={onPress}
-      className={`mb-2 rounded-3xl bg-white/95 p-4 active:opacity-90 dark:bg-slate-700/95 ${elevated ? "shadow-lg" : ""}`}
+      className={`mb-2 rounded-3xl bg-white/95 p-4 active:opacity-90 dark:bg-zinc-700/95 ${elevated ? "shadow-lg" : ""}`}
       accessibilityRole="button"
     >
       <View className="mb-1.5 flex-row items-center">
         <View className="mr-2 h-6 w-6 items-center justify-center rounded-md bg-brand-500">
           <Text className="text-[10px] font-bold text-white">SS</Text>
         </View>
-        <Text className="flex-1 text-xs font-semibold text-ink-soft dark:text-slate-300">STOCKSENSE AI</Text>
-        <Text className="text-xs text-ink-soft dark:text-slate-400">{alert.minutesAgo} นาทีที่แล้ว</Text>
+        <Text className="flex-1 text-xs font-semibold text-ink-soft dark:text-zinc-300">STOCKSENSE AI</Text>
+        <Text className="text-xs text-ink-soft dark:text-zinc-400">{alert.minutesAgo} นาทีที่แล้ว</Text>
       </View>
       <View className="mb-1 flex-row items-center">
         <Text className="mr-2 text-base font-bold text-ink dark:text-white">{alert.symbol}</Text>
         <ChangePill value={alert.changePct} size="sm" />
       </View>
-      <Text className="text-[15px] leading-6 text-ink dark:text-slate-100">{alert.message}</Text>
+      <Text className="text-[15px] leading-6 text-ink dark:text-zinc-100">{alert.message}</Text>
     </Pressable>
   );
 }

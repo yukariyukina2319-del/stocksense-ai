@@ -43,7 +43,7 @@ export default function NewsScreen() {
   return (
     <Screen refreshing={feed.loading && !!feed.data} onRefresh={feed.refresh}>
       <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">ฟีดข่าว</Text>
-      <Text className="mb-4 text-sm text-ink-soft dark:text-slate-400">ทุกข่าวมีคำอธิบายว่า “เพราะอะไร หุ้นถึงขยับ” ใน 4 บล็อก</Text>
+      <Text className="mb-4 text-sm text-ink-soft dark:text-zinc-400">ทุกข่าวมีคำอธิบายว่า “เพราะอะไร หุ้นถึงขยับ” ใน 4 บล็อก</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
         <Chip label="ทั้งหมด" active={filter === "all"} onPress={() => setFilter("all")} />
@@ -80,11 +80,11 @@ function NewsCard({ news, expanded, onToggle }: { news: NewsItem; expanded: bool
             </Pressable>
           ))
         ) : (
-          <View className="mb-1 mr-2 rounded-full bg-slate-100 px-3 py-1 dark:bg-night">
-            <Text className="text-xs font-bold text-ink-soft dark:text-slate-300">🌏 ภาพรวมตลาด</Text>
+          <View className="mb-1 mr-2 rounded-full bg-zinc-100 px-3 py-1 dark:bg-night">
+            <Text className="text-xs font-bold text-ink-soft dark:text-zinc-300">🌏 ภาพรวมตลาด</Text>
           </View>
         )}
-        <Text className="mb-1 text-xs text-ink-soft dark:text-slate-400">
+        <Text className="mb-1 text-xs text-ink-soft dark:text-zinc-400">
           {news.source} · {timeAgoTh(news.publishedAt)}
           {news.priceImpactPct ? ` · ${formatPct(news.priceImpactPct)}` : ""}
         </Text>
@@ -97,7 +97,7 @@ function NewsCard({ news, expanded, onToggle }: { news: NewsItem; expanded: bool
         <CollapsedSummary news={news} />
       )}
 
-      <Pressable onPress={onToggle} className="mt-1 items-center rounded-2xl bg-slate-100 py-3 dark:bg-night" accessibilityRole="button">
+      <Pressable onPress={onToggle} className="mt-1 items-center rounded-2xl bg-zinc-100 py-3 dark:bg-night" accessibilityRole="button">
         <Text className="text-sm font-bold text-brand-600 dark:text-brand-100">
           {expanded ? "ย่อลง ▲" : "ดูเหตุผลและข้อควรระวัง ▼"}
         </Text>
@@ -109,15 +109,15 @@ function NewsCard({ news, expanded, onToggle }: { news: NewsItem; expanded: bool
 /** Collapsed: still shows all 4 blocks in one glance (what / impact / why / watchout). */
 function CollapsedSummary({ news }: { news: NewsItem }) {
   const e = news.explanation;
-  const color = e.sentiment === "bullish" ? "text-bull" : e.sentiment === "bearish" ? "text-bear" : "text-slate-500";
+  const color = e.sentiment === "bullish" ? "text-bull" : e.sentiment === "bearish" ? "text-bear" : "text-zinc-500";
   return (
     <View className="mb-3">
-      <RichText text={e.whatHappened} className="mb-2 text-[15px] leading-6 text-ink dark:text-slate-200" numberOfLines={3} />
+      <RichText text={e.whatHappened} className="mb-2 text-[15px] leading-6 text-ink dark:text-zinc-200" numberOfLines={3} />
       <Text className={`mb-1 text-sm font-bold ${color}`}>
         {e.sentiment === "bullish" ? "🟢 บวก (Bullish)" : e.sentiment === "bearish" ? "🔴 ลบ (Bearish)" : "⚪ กลาง (Neutral)"} · {"★".repeat(e.strength)}
         {"☆".repeat(5 - e.strength)}
       </Text>
-      <Text className="text-sm leading-6 text-ink-soft dark:text-slate-400" numberOfLines={2}>
+      <Text className="text-sm leading-6 text-ink-soft dark:text-zinc-400" numberOfLines={2}>
         🔗 {e.whyChain.map((s) => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_m, id: string, l?: string) => l ?? id)).join(" → ")}
       </Text>
     </View>

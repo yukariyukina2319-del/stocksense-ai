@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { DEFAULT_WATCHLIST } from "@/data/stocks";
 import { DEFAULT_LLM_MODEL, createRepository, type ApiKeys, type DataSourceMode, type Repository, type StockProviderId } from "@/services";
 import { getSecret, setSecret } from "@/services/secureStore";
+import type { Holding } from "@/utils/advisor";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -17,6 +18,8 @@ interface Prefs {
   watchlist: string[];
   alertSymbols: string[];
   seenOnboarding: boolean;
+  holdings: Holding[];
+  monthlyBudget: number;
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -28,6 +31,8 @@ const DEFAULT_PREFS: Prefs = {
   watchlist: DEFAULT_WATCHLIST,
   alertSymbols: DEFAULT_WATCHLIST,
   seenOnboarding: false,
+  holdings: [],
+  monthlyBudget: 10000,
 };
 
 const EMPTY_KEYS: ApiKeys = { finnhub: "", alphaVantage: "", anthropic: "" };
@@ -47,6 +52,8 @@ interface SettingsValue extends Prefs {
   saveKeys: (keys: ApiKeys) => Promise<void>;
   toggleWatch: (symbol: string) => void;
   toggleAlert: (symbol: string) => void;
+  setHolding: (h: Holding) => void;
+  removeHolding: (symbol: string) => void;
 }
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -143,6 +150,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     saveKeys,
     toggleWatch: (s) => toggleIn("watchlist", s),
     toggleAlert: (s) => toggleIn("alertSymbols", s),
+    setHolding: (h) => update({ holdings: [...prefs.holdings.filter((x) => x.symbol !== h.symbol), h] }),
+    removeHolding: (sym) => update({ holdings: prefs.holdings.filter((x) => x.symbol !== sym) }),
   };
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

@@ -64,11 +64,11 @@ export function BottomSheet({ visible, onClose, children }: { visible: boolean; 
             paddingBottom: insets.bottom + 12,
             borderTopLeftRadius: 32,
             borderTopRightRadius: 32,
-            backgroundColor: isDark ? "#141C2F" : "#FFFFFF",
+            backgroundColor: isDark ? "#171717" : "#FFFFFF",
           }}
         >
           <View {...drag.panHandlers} className="items-center pb-2 pt-3">
-            <View className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-slate-600" />
+            <View className="h-1.5 w-12 rounded-full bg-zinc-300 dark:bg-zinc-600" />
           </View>
           <ScrollView className="px-5" contentContainerStyle={{ paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
             {children}

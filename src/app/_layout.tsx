@@ -12,7 +12,7 @@ function ThemedStack() {
   const base = isDark ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
-    colors: { ...base.colors, background: isDark ? "#0B1120" : "#F8FAFC", card: isDark ? "#141C2F" : "#FFFFFF", primary: "#3B6EF6" },
+    colors: { ...base.colors, background: isDark ? "#0A0A0A" : "#FAFAFA", card: isDark ? "#171717" : "#FFFFFF", primary: "#52525B" },
   };
   return (
     <ThemeProvider value={theme}>

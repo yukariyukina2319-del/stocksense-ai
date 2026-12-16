@@ -119,7 +119,7 @@ export function PriceChart({ series, news, range, stock, isDark, onScrub, onPinP
         {active !== null && series[active] ? (
           <View className="flex-row items-center">
             <Text className="text-sm font-semibold text-ink dark:text-white">{formatChartTime(series[active].t, range)}</Text>
-            <Text className="mx-2 text-ink-soft dark:text-slate-500">·</Text>
+            <Text className="mx-2 text-ink-soft dark:text-zinc-500">·</Text>
             <Text className="text-sm font-bold text-ink dark:text-white">{formatPrice(series[active].p, stock.currency)}</Text>
             {activePin ? (
               <Text className="ml-2 flex-1 text-xs font-semibold" style={{ color: SENTIMENT_META[activePin.news.explanation.sentiment].color }} numberOfLines={2}>
@@ -128,7 +128,7 @@ export function PriceChart({ series, news, range, stock, isDark, onScrub, onPinP
             ) : null}
           </View>
         ) : (
-          <Text className="text-sm text-ink-soft dark:text-slate-400">👆 ใช้นิ้วแตะค้างแล้วลากบนกราฟเพื่อดูราคาย้อนหลัง · แตะหมุดเพื่ออ่านข่าว</Text>
+          <Text className="text-sm text-ink-soft dark:text-zinc-400">👆 ใช้นิ้วแตะค้างแล้วลากบนกราฟเพื่อดูราคาย้อนหลัง · แตะหมุดเพื่ออ่านข่าว</Text>
         )}
       </View>
 
@@ -147,7 +147,7 @@ export function PriceChart({ series, news, range, stock, isDark, onScrub, onPinP
               </LinearGradient>
             </Defs>
             {/* baseline = price at start of range */}
-            <Line x1={0} x2={width} y1={geo.y(first)} y2={geo.y(first)} stroke={isDark ? "#334155" : "#CBD5E1"} strokeDasharray="3 5" strokeWidth={1} />
+            <Line x1={0} x2={width} y1={geo.y(first)} y2={geo.y(first)} stroke={isDark ? "#3F3F46" : "#D4D4D8"} strokeDasharray="3 5" strokeWidth={1} />
             {showLevel(stock.support) ? (
               <Line x1={0} x2={width} y1={geo.y(stock.support)} y2={geo.y(stock.support)} stroke="#16A34A" strokeOpacity={0.5} strokeDasharray="6 6" strokeWidth={1.2} />
             ) : null}
@@ -158,7 +158,7 @@ export function PriceChart({ series, news, range, stock, isDark, onScrub, onPinP
             <Path d={geo.line} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
             {active !== null && series[active] ? (
               <>
-                <Line x1={geo.x(active)} x2={geo.x(active)} y1={0} y2={HEIGHT} stroke={isDark ? "#94A3B8" : "#64748B"} strokeWidth={1} />
+                <Line x1={geo.x(active)} x2={geo.x(active)} y1={0} y2={HEIGHT} stroke={isDark ? "#A1A1AA" : "#71717A"} strokeWidth={1} />
                 <Circle cx={geo.x(active)} cy={geo.y(series[active].p)} r={6} fill={color} stroke="#fff" strokeWidth={2} />
               </>
             ) : null}
@@ -227,7 +227,7 @@ function Legend({ color, label }: { color: string; label: string }) {
   return (
     <View className="mx-2 flex-row items-center">
       <View style={{ backgroundColor: color }} className="mr-1.5 h-3 w-3 rounded-full" />
-      <Text className="text-xs text-ink-soft dark:text-slate-400">{label}</Text>
+      <Text className="text-xs text-ink-soft dark:text-zinc-400">{label}</Text>
     </View>
   );
 }

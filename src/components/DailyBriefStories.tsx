@@ -10,7 +10,7 @@ const HEIGHT = 230;
 const EFFECT: Record<DailyBriefCard["effect"], { color: string }> = {
   bullish: { color: "#16A34A" },
   bearish: { color: "#DC2626" },
-  neutral: { color: "#64748B" },
+  neutral: { color: "#71717A" },
 };
 
 /** Swipeable "3 เรื่องต้องรู้วันนี้" — auto-advances like stories; tap left/right edge or swipe. */
@@ -48,8 +48,8 @@ export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
     if (i !== index) setIndex(i);
   };
 
-  const track = isDark ? "#1F2A40" : "#E2E8F0";
-  const fill = isDark ? "#E2E8F0" : "#0F172A";
+  const track = isDark ? "#262626" : "#E4E4E7";
+  const fill = isDark ? "#E4E4E7" : "#18181B";
 
   return (
     <View>
@@ -66,7 +66,7 @@ export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
         ))}
       </View>
 
-      <View className="overflow-hidden rounded-2xl bg-slate-50 dark:bg-night-card" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: HEIGHT }}>
+      <View className="overflow-hidden rounded-2xl bg-zinc-50 dark:bg-night-card" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height: HEIGHT }}>
         {width > 0 ? (
           <FlatList
             ref={listRef}
@@ -90,11 +90,11 @@ export function DailyBriefStories({ brief }: { brief: DailyBrief }) {
                   onPress={(e) => (e.nativeEvent.locationX < width / 3 ? goTo(i - 1) : goTo(i + 1))}
                   accessibilityLabel={`เรื่องที่ ${i + 1}: ${item.title}`}
                 >
-                  <Text className="mb-2 text-xs text-ink-soft dark:text-slate-500">
+                  <Text className="mb-2 text-xs text-ink-soft dark:text-zinc-500">
                     {i + 1}/{total}
                   </Text>
                   <Text className="mb-2 text-xl font-bold leading-8 text-ink dark:text-white">{item.title}</Text>
-                  <Text className="text-[15px] leading-6 text-ink-soft dark:text-slate-300" numberOfLines={3}>
+                  <Text className="text-[15px] leading-6 text-ink-soft dark:text-zinc-300" numberOfLines={3}>
                     {item.summary}
                   </Text>
                   <View className="mt-auto flex-row items-center">

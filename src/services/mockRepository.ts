@@ -2,6 +2,7 @@ import { MOCK_DAILY_BRIEF } from "@/data/dailyBrief";
 import { MOCK_NEWS, newsForSymbol } from "@/data/news";
 import { MOCK_STOCKS, findMockStock } from "@/data/stocks";
 import type { RangeKey } from "@/types";
+import { tickStock } from "@/utils/liveTick";
 import { generateSeries } from "@/utils/series";
 import type { Repository, SymbolSearchResult } from "./types";
 
@@ -10,17 +11,25 @@ export const mockRepository: Repository = {
   isLive: false,
 
   async getStocks(symbols) {
-    return symbols.map((s) => findMockStock(s)).filter((s): s is NonNullable<typeof s> => Boolean(s));
+    return symbols
+      .map((s) => findMockStock(s))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
+      .map((s) => tickStock(s));
   },
 
   async getStock(symbol) {
-    return findMockStock(symbol);
+    const s = findMockStock(symbol);
+    return s ? tickStock(s) : undefined;
   },
 
   async getSeries(symbol: string, range: RangeKey) {
     const stock = findMockStock(symbol);
     if (!stock) return [];
-    return generateSeries(stock, range, newsForSymbol(symbol));
+    const live = tickStock(stock);
+    const series = generateSeries(stock, range, newsForSymbol(symbol));
+    // keep the chart's last point in step with the per-minute price
+    const ratio = live.price / stock.price;
+    return series.map((p, i) => (i === series.length - 1 ? { ...p, p: live.price, t: Date.now() } : { ...p, p: Number((p.p * (i > series.length - 6 ? ratio : 1)).toFixed(2)) }));
   },
 
   async getNews(symbol) {

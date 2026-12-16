@@ -8,7 +8,7 @@ function Block({ icon, title, children, tone = "default" }: { icon: string; titl
   return (
     <View
       className={`mb-3 rounded-2xl p-4 ${
-        tone === "warn" ? "border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20" : "bg-slate-50 dark:bg-night"
+        tone === "warn" ? "border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/20" : "bg-zinc-50 dark:bg-night"
       }`}
     >
       <View className="mb-2 flex-row items-center">
@@ -30,23 +30,23 @@ export function CausalExplainerCard({ explanation, compact }: { explanation: Cau
     <View>
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-sm font-semibold text-brand-600 dark:text-brand-100">🤖 ทำไมหุ้นถึงขยับ?</Text>
-        <Text className="text-xs text-ink-soft dark:text-slate-400">⏱️ อ่านจบใน 30 วินาที</Text>
+        <Text className="text-xs text-ink-soft dark:text-zinc-400">⏱️ อ่านจบใน 30 วินาที</Text>
       </View>
 
       <Block icon="📰" title="เกิดอะไรขึ้น">
-        <RichText text={explanation.whatHappened} className="text-base leading-7 text-ink dark:text-slate-200" />
+        <RichText text={explanation.whatHappened} className="text-base leading-7 text-ink dark:text-zinc-200" />
       </Block>
 
       <Block icon="🧭" title="ทิศทางผลกระทบ">
         <View className="flex-row flex-wrap items-center justify-between">
           <SentimentBadge sentiment={explanation.sentiment} large />
           <View className="mt-1 flex-row items-center">
-            <Text className="mr-2 text-sm text-ink-soft dark:text-slate-400">ความแรง</Text>
+            <Text className="mr-2 text-sm text-ink-soft dark:text-zinc-400">ความแรง</Text>
             <Stars value={explanation.strength} size={18} />
           </View>
         </View>
         {!compact ? (
-          <Text className="mt-2 text-sm leading-6 text-ink-soft dark:text-slate-400">
+          <Text className="mt-2 text-sm leading-6 text-ink-soft dark:text-zinc-400">
             {explanation.sentiment === "bullish"
               ? "ข่าวนี้มีแนวโน้มทำให้คนอยากซื้อหุ้นมากขึ้น"
               : explanation.sentiment === "bearish"
@@ -67,10 +67,10 @@ export function CausalExplainerCard({ explanation, compact }: { explanation: Cau
             <View key={i}>
               <View
                 className={`rounded-xl px-3 py-2.5 ${
-                  isLast ? (explanation.sentiment === "bearish" ? "bg-bear-soft dark:bg-bear-dark/50" : explanation.sentiment === "bullish" ? "bg-bull-soft dark:bg-bull-dark/50" : "bg-slate-200 dark:bg-slate-700") : "bg-white dark:bg-night-card"
+                  isLast ? (explanation.sentiment === "bearish" ? "bg-bear-soft dark:bg-bear-dark/50" : explanation.sentiment === "bullish" ? "bg-bull-soft dark:bg-bull-dark/50" : "bg-zinc-200 dark:bg-zinc-700") : "bg-white dark:bg-night-card"
                 }`}
               >
-                <RichText text={step} className={`text-[15px] leading-6 text-ink dark:text-slate-100 ${isLast ? "font-bold" : ""}`} />
+                <RichText text={step} className={`text-[15px] leading-6 text-ink dark:text-zinc-100 ${isLast ? "font-bold" : ""}`} />
               </View>
               {!isLast ? (
                 <Text className="py-0.5 text-center text-lg font-bold" style={{ color: meta.color }}>
@@ -83,11 +83,11 @@ export function CausalExplainerCard({ explanation, compact }: { explanation: Cau
       </Block>
 
       <Block icon="⚠️" title="ข้อควรระวังสำหรับมือใหม่" tone="warn">
-        <RichText text={explanation.beginnerWatchout} className="text-base leading-7 text-amber-900 dark:text-amber-100" />
+        <RichText text={explanation.beginnerWatchout} className="text-base leading-7 text-zinc-900 dark:text-zinc-100" />
       </Block>
 
       {explanation.generatedBy && explanation.generatedBy !== "editor" ? (
-        <Text className="text-center text-xs text-ink-soft dark:text-slate-500">
+        <Text className="text-center text-xs text-ink-soft dark:text-zinc-500">
           {explanation.generatedBy === "ai" ? "สรุปโดย AI (Claude) อาจคลาดเคลื่อนได้" : "สรุปอัตโนมัติแบบง่าย (ยังไม่ได้เชื่อม AI)"}
         </Text>
       ) : null}

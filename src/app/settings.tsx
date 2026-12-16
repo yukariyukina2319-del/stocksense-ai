@@ -58,10 +58,10 @@ export default function SettingsScreen() {
         <Text className="flex-1 text-2xl font-extrabold text-ink dark:text-white">ตั้งค่า</Text>
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          className="h-11 w-11 items-center justify-center rounded-full bg-slate-50 dark:bg-night-card"
+          className="h-11 w-11 items-center justify-center rounded-full bg-zinc-50 dark:bg-night-card"
           accessibilityLabel="ปิด"
         >
-          <Ionicons name="close" size={24} color="#3B6EF6" />
+          <Ionicons name="close" size={24} color="#52525B" />
         </Pressable>
       </View>
 
@@ -82,9 +82,9 @@ export default function SettingsScreen() {
         <View className="mt-4 flex-row items-center">
           <View className="flex-1">
             <Text className="text-base font-semibold text-ink dark:text-white">🎓 โหมดมือใหม่</Text>
-            <Text className="text-sm text-ink-soft dark:text-slate-400">ขีดเส้นประใต้ศัพท์หุ้น แตะเพื่อดูความหมาย</Text>
+            <Text className="text-sm text-ink-soft dark:text-zinc-400">ขีดเส้นประใต้ศัพท์หุ้น แตะเพื่อดูความหมาย</Text>
           </View>
-          <Switch value={s.beginnerMode} onValueChange={(v) => s.update({ beginnerMode: v })} trackColor={{ true: "#3B6EF6" }} />
+          <Switch value={s.beginnerMode} onValueChange={(v) => s.update({ beginnerMode: v })} trackColor={{ true: "#52525B", false: "#D4D4D8" }} thumbColor="#FFFFFF" />
         </View>
       </Card>
 
@@ -99,7 +99,7 @@ export default function SettingsScreen() {
           ]}
         />
         {s.dataSource === "live" && !liveReady ? (
-          <Text className="mt-3 text-sm leading-6 text-amber-700 dark:text-amber-300">
+          <Text className="mt-3 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
             ยังไม่มี API Key ของผู้ให้บริการข้อมูลหุ้น แอปจะใช้ข้อมูลจำลองไปก่อนจนกว่าจะกรอกและบันทึก Key
           </Text>
         ) : null}
@@ -131,7 +131,7 @@ export default function SettingsScreen() {
         />
         <TestButton label={`ทดสอบ ${s.stockProvider === "finnhub" ? "Finnhub" : "Alpha Vantage"}`} state={stockTest} onPress={runStockTest} />
 
-        <View className="my-4 h-px bg-slate-100 dark:bg-night-line" />
+        <View className="my-4 h-px bg-zinc-100 dark:bg-night-line" />
 
         <KeyInput
           label="Claude API Key (Anthropic) สำหรับ AI อธิบายข่าว"
@@ -146,20 +146,20 @@ export default function SettingsScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           placeholder={DEFAULT_LLM_MODEL}
-          placeholderTextColor="#94A3B8"
-          className="mb-3 rounded-xl bg-slate-50 px-4 py-3 text-base text-ink dark:bg-night dark:text-white"
+          placeholderTextColor="#A1A1AA"
+          className="mb-3 rounded-xl bg-zinc-50 px-4 py-3 text-base text-ink dark:bg-night dark:text-white"
         />
         <TestButton label="ทดสอบ Claude" state={llmTest} onPress={runLlmTest} />
-        <Text className="mt-3 text-xs leading-5 text-ink-soft dark:text-slate-500">
+        <Text className="mt-3 text-xs leading-5 text-ink-soft dark:text-zinc-500">
           ถ้าไม่ใส่ Claude API Key แอปจะสรุปข่าวจริงด้วยกฎอย่างง่ายแทน · การเรียก API จากมือถือโดยตรงเหมาะกับการทดลองใช้ส่วนตัว หากจะเผยแพร่แอป ควรย้าย Key ไปไว้หลังเซิร์ฟเวอร์ของคุณ
         </Text>
 
         <Pressable
           onPress={save}
           disabled={!dirty}
-          className={`mt-4 items-center rounded-2xl py-4 ${dirty ? "bg-brand-500" : "bg-slate-200 dark:bg-night"}`}
+          className={`mt-4 items-center rounded-2xl py-4 ${dirty ? "bg-brand-500" : "bg-zinc-200 dark:bg-night"}`}
         >
-          <Text className={`text-base font-bold ${dirty ? "text-white" : "text-ink-soft dark:text-slate-500"}`}>
+          <Text className={`text-base font-bold ${dirty ? "text-white" : "text-ink-soft dark:text-zinc-500"}`}>
             {saved ? "บันทึกแล้ว ✓" : "บันทึก"}
           </Text>
         </Pressable>
@@ -168,7 +168,7 @@ export default function SettingsScreen() {
       <SectionTitle title="เกี่ยวกับแอป" />
       <Card>
         <Text className="text-base text-ink dark:text-white">StockSense AI · เวอร์ชัน {Constants.expoConfig?.version ?? "1.0.0"}</Text>
-        <Text className="mt-1 text-sm leading-6 text-ink-soft dark:text-slate-400">
+        <Text className="mt-1 text-sm leading-6 text-ink-soft dark:text-zinc-400">
           แอปช่วยมือใหม่เข้าใจว่า “ข่าว” ทำให้ “ราคาหุ้น” ขยับอย่างไร ข้อมูลในโหมดจำลองเป็นตัวเลขสมมติเพื่อการเรียนรู้ ไม่ใช่ราคาตลาดจริง
         </Text>
       </Card>
@@ -189,7 +189,7 @@ function KeyInput({ label, value, onChange, link }: { label: string; value: stri
           <Text className="text-xs font-bold text-brand-500">ขอ Key ฟรี →</Text>
         </Pressable>
       </View>
-      <View className="flex-row items-center rounded-xl bg-slate-50 pr-3 dark:bg-night">
+      <View className="flex-row items-center rounded-xl bg-zinc-50 pr-3 dark:bg-night">
         <TextInput
           value={value}
           onChangeText={onChange}
@@ -197,12 +197,12 @@ function KeyInput({ label, value, onChange, link }: { label: string; value: stri
           autoCapitalize="none"
           autoCorrect={false}
           placeholder="วาง API Key ที่นี่"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor="#A1A1AA"
           className="flex-1 px-4 py-3 text-base text-ink dark:text-white"
           accessibilityLabel={label}
         />
         <Pressable onPress={() => setShow((v) => !v)} hitSlop={8} accessibilityLabel={show ? "ซ่อน" : "แสดง"}>
-          <Ionicons name={show ? "eye-off-outline" : "eye-outline"} size={20} color="#94A3B8" />
+          <Ionicons name={show ? "eye-off-outline" : "eye-outline"} size={20} color="#A1A1AA" />
         </Pressable>
       </View>
     </View>
@@ -213,7 +213,7 @@ function TestButton({ label, state, onPress }: { label: string; state: TestState
   return (
     <View>
       <Pressable onPress={onPress} disabled={state.status === "testing"} className="flex-row items-center justify-center rounded-xl border border-brand-500 py-3">
-        {state.status === "testing" ? <ActivityIndicator size="small" color="#3B6EF6" /> : null}
+        {state.status === "testing" ? <ActivityIndicator size="small" color="#52525B" /> : null}
         <Text className="ml-2 text-sm font-bold text-brand-500">{label}</Text>
       </Pressable>
       {state.message ? (
