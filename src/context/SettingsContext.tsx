@@ -6,6 +6,7 @@ import { DEFAULT_WATCHLIST } from "@/data/stocks";
 import { DEFAULT_LLM_MODEL, createRepository, type ApiKeys, type DataSourceMode, type Repository, type StockProviderId } from "@/services";
 import { getSecret, setSecret } from "@/services/secureStore";
 import type { Holding } from "@/utils/advisor";
+import { DEFAULT_PROFILE, type InvestorProfile, type OtherAsset } from "@/utils/allocation";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -20,6 +21,9 @@ interface Prefs {
   seenOnboarding: boolean;
   holdings: Holding[];
   monthlyBudget: number;
+  profile: InvestorProfile;
+  profileSet: boolean;
+  otherAssets: OtherAsset[];
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -33,6 +37,9 @@ const DEFAULT_PREFS: Prefs = {
   seenOnboarding: false,
   holdings: [],
   monthlyBudget: 10000,
+  profile: DEFAULT_PROFILE,
+  profileSet: false,
+  otherAssets: [],
 };
 
 const EMPTY_KEYS: ApiKeys = { finnhub: "", alphaVantage: "", anthropic: "" };
@@ -54,6 +61,9 @@ interface SettingsValue extends Prefs {
   toggleAlert: (symbol: string) => void;
   setHolding: (h: Holding) => void;
   removeHolding: (symbol: string) => void;
+  saveProfile: (p: InvestorProfile) => void;
+  saveOtherAsset: (a: OtherAsset) => void;
+  removeOtherAsset: (id: string) => void;
 }
 
 const SettingsContext = createContext<SettingsValue | null>(null);
@@ -152,6 +162,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     toggleAlert: (s) => toggleIn("alertSymbols", s),
     setHolding: (h) => update({ holdings: [...prefs.holdings.filter((x) => x.symbol !== h.symbol), h] }),
     removeHolding: (sym) => update({ holdings: prefs.holdings.filter((x) => x.symbol !== sym) }),
+    saveProfile: (p) => update({ profile: p, profileSet: true, monthlyBudget: p.monthlyInvest }),
+    saveOtherAsset: (a) => update({ otherAssets: [...prefs.otherAssets.filter((x) => x.id !== a.id), a] }),
+    removeOtherAsset: (id) => update({ otherAssets: prefs.otherAssets.filter((x) => x.id !== id) }),
   };
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

@@ -9,11 +9,12 @@ import { TodaySummary } from "@/components/TodaySummary";
 import { EmptyState, SectionTitle } from "@/components/ui";
 import { REFRESH_MS, useAsync } from "@/context/useAsync";
 import { ACTION_LABEL, buildPlan } from "@/utils/advisor";
+import { wholePlan } from "@/utils/allocation";
 import { useSettings } from "@/context/SettingsContext";
 import { SENTIMENT_META } from "@/components/ui";
 
 export default function HomeScreen() {
-  const { repository, watchlist, holdings, monthlyBudget } = useSettings();
+  const { repository, watchlist, holdings, monthlyBudget, profile, profileSet, otherAssets } = useSettings();
   const brief = useAsync(() => repository.getDailyBrief(), [repository]);
   const stocks = useAsync(() => repository.getStocks(watchlist), [repository, watchlist.join(",")], REFRESH_MS);
   const news = useAsync(async () => {
@@ -53,7 +54,10 @@ export default function HomeScreen() {
       {stocks.data && news.data ? (
         <>
           <TodaySummary stocks={stocks.data} news={news.data} />
-          <AssistantCard plan={buildPlan(stocks.data, news.data, holdings, monthlyBudget)} />
+          <AssistantCard
+            plan={buildPlan(stocks.data, news.data, holdings, wholePlan(profile, profileSet, holdings, stocks.data, otherAssets, monthlyBudget).equityBudget)}
+            profileSet={profileSet}
+          />
         </>
       ) : (
         <ActivityIndicator className="my-8" />
@@ -87,7 +91,7 @@ export default function HomeScreen() {
   );
 }
 
-function AssistantCard({ plan }: { plan: ReturnType<typeof buildPlan> }) {
+function AssistantCard({ plan, profileSet }: { plan: ReturnType<typeof buildPlan>; profileSet: boolean }) {
   const groups = (["buy", "wait", "skip"] as const).map((k) => ({ k, items: plan.filter((p) => p.action === k) })).filter((g) => g.items.length);
   return (
     <Pressable onPress={() => router.push("/portfolio")} className="mt-6 rounded-2xl bg-zinc-50 p-4 active:opacity-70 dark:bg-night-card">
@@ -103,6 +107,9 @@ function AssistantCard({ plan }: { plan: ReturnType<typeof buildPlan> }) {
             .join(", ")}
         </Text>
       ))}
+      {profileSet ? null : (
+        <Text className="mt-1 text-sm leading-6 text-ink dark:text-zinc-200">ยังไม่ได้ใส่ข้อมูลการเงิน แตะเพื่อใส่เงินเย็นและเป้าหมาย แผนจะพอดีกับกำลังทรัพย์ขึ้น</Text>
+      )}
       <Text className="mt-1 text-xs text-ink-soft dark:text-zinc-500">คิดจากกฎที่เปิดให้ดูได้ ไม่ใช่คำแนะนำการลงทุน · แตะเพื่อดูเหตุผลทีละตัว</Text>
     </Pressable>
   );

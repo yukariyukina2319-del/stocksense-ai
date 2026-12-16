@@ -22,6 +22,7 @@ function ThemedStack() {
         <Stack.Screen name="stock/[symbol]" />
         <Stack.Screen name="alerts" />
         <Stack.Screen name="settings" options={{ presentation: "modal" }} />
+        <Stack.Screen name="profile" options={{ presentation: "modal" }} />
       </Stack>
     </ThemeProvider>
   );
