@@ -16,6 +16,8 @@ export interface StockProfile {
   market: Market;
   currency: "USD" | "THB";
   sector: string;
+  /** country of the company when it is not obvious from the market (e.g. Japanese ADR) */
+  country?: string;
   logoEmoji: string;
   /** one-line explanation of what the company does, in plain Thai */
   about: string;
@@ -58,7 +60,11 @@ export interface NewsItem {
   priceImpactPct: number;
   explanation: CausalExplanation;
   url?: string;
+  /** where the news is from; derived from the stocks when missing */
+  region?: Region;
 }
+
+export type Region = "th" | "asia" | "europe" | "us" | "global";
 
 export interface DailyBriefCard {
   id: string;

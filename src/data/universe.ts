@@ -219,6 +219,45 @@ MUB|iShares National Muni Bond|พันธบัตรท้องถิ่น�
 GLD|SPDR Gold Shares|กองทุนทองคำ SPDR|ETF ทองคำ|392|0|0|1|gold|🥇
 IAU|iShares Gold Trust|กองทุนทองคำ iShares|ETF ทองคำ|80|0|0|1|gold|🥇`;
 
+// Foreign companies bought through the US market (ADR): priced in USD, easy to buy from a Thai broker's US account
+// symbol | name | Thai name | sector | price | P/E | div % | vol | emoji | country
+const FOREIGN = `TM|Toyota Motor|โตโยต้า|อุตสาหกรรม|198|9|2.6|1.3|🚗|ญี่ปุ่น
+SONY|Sony Group|โซนี่|บันเทิง|27.5|20|0.5|1.6|🎮|ญี่ปุ่น
+MUFG|Mitsubishi UFJ Financial|มิตซูบิชิ ยูเอฟเจ|ธนาคาร|15.2|12|2.8|1.6|🏦|ญี่ปุ่น
+SMFG|Sumitomo Mitsui Financial|ซูมิโตโม มิตซุย|ธนาคาร|17.8|11|3|1.6|🏦|ญี่ปุ่น
+HMC|Honda Motor|ฮอนด้า|อุตสาหกรรม|31|8|4|1.4|🏍️|ญี่ปุ่น
+IX|ORIX|ออริกซ์|การเงิน|24.5|10|3.4|1.3|💼|ญี่ปุ่น
+TAK|Takeda Pharmaceutical|ทาเคดะ|สุขภาพ|14.6|30|4.5|1.2|💊|ญี่ปุ่น
+NMR|Nomura Holdings|โนมูระ|การเงิน|7.4|9|3.5|1.8|📈|ญี่ปุ่น
+MFG|Mizuho Financial|มิซูโฮ|ธนาคาร|6.8|11|3|1.6|🏦|ญี่ปุ่น
+BABA|Alibaba Group|อาลีบาบา|อินเทอร์เน็ต|152|17|0.9|3|🛒|จีน
+JD|JD.com|เจดีดอทคอม|อินเทอร์เน็ต|34|9|2.9|2.8|📦|จีน
+PDD|PDD Holdings (Temu)|พีดีดี (เทมู)|อินเทอร์เน็ต|118|11|0|3.2|🛍️|จีน
+BIDU|Baidu|ไป่ตู้|อินเทอร์เน็ต|118|12|0|2.9|🔎|จีน
+NTES|NetEase|เน็ตอีส|บันเทิง|132|17|2|2.3|🎮|จีน
+TCOM|Trip.com|ทริปดอทคอม|ท่องเที่ยว|68|20|0.4|2.5|✈️|จีน
+YUMC|Yum China|ยัม ไชน่า (KFC จีน)|ค้าปลีก|46|18|2.1|1.9|🍗|จีน
+NIO|NIO Inc.|นีโอ|รถยนต์ไฟฟ้า|6.2|0|0|4.5|🔋|จีน
+LI|Li Auto|หลี่ ออโต้|รถยนต์ไฟฟ้า|22|20|0|3.8|🔋|จีน
+BILI|Bilibili|บิลิบิลิ|บันเทิง|26|0|0|3.6|📺|จีน
+NVO|Novo Nordisk|โนโว นอร์ดิสก์|สุขภาพ|52|14|3|2.4|💉|เดนมาร์ก
+SAP|SAP SE|แซป|เทคโนโลยี|268|40|0.9|1.6|🗄️|เยอรมนี
+SHEL|Shell|เชลล์|พลังงาน|72|12|4|1.3|🐚|อังกฤษ
+AZN|AstraZeneca|แอสตร้าเซนเนก้า|สุขภาพ|84|18|2|1.2|💊|อังกฤษ
+UL|Unilever|ยูนิลีเวอร์|สินค้าอุปโภคบริโภค|62|20|3.3|0.9|🧴|อังกฤษ
+HSBC|HSBC Holdings|เอชเอสบีซี|ธนาคาร|68|9|5.3|1.3|🏦|อังกฤษ
+TTE|TotalEnergies|โททาลเอนเนอร์ยีส์|พลังงาน|62|9|5.5|1.3|🛢️|ฝรั่งเศส
+INFY|Infosys|อินโฟซิส|เทคโนโลยี|18.5|23|2.8|1.5|💻|อินเดีย
+HDB|HDFC Bank|เอชดีเอฟซี แบงก์|ธนาคาร|36|20|1|1.3|🏦|อินเดีย
+SE|Sea Limited (Shopee)|ซี ลิมิเต็ด (ช้อปปี้/การีนา)|อินเทอร์เน็ต|138|45|0|3|🛍️|สิงคโปร์
+GRAB|Grab Holdings|แกร็บ|อินเทอร์เน็ต|5.4|0|0|3|🛵|สิงคโปร์
+MELI|MercadoLibre|เมร์กาโดลิเบร|อินเทอร์เน็ต|2150|50|0|2.4|🛒|อาร์เจนตินา
+NU|Nu Holdings|นูแบงก์|ธนาคาร|16.5|22|0|3|💜|บราซิล
+BHP|BHP Group|บีเอชพี|ปิโตรเคมี/วัสดุ|56|12|5|1.6|⛏️|ออสเตรเลีย
+RIO|Rio Tinto|ริโอ ทินโต|ปิโตรเคมี/วัสดุ|68|10|6|1.6|⛏️|ออสเตรเลีย`;
+
+const COUNTRY: Record<string, string> = { TSM: "ไต้หวัน", ASML: "เนเธอร์แลนด์", SPOT: "สวีเดน", SHOP: "แคนาดา" };
+
 function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -242,6 +281,8 @@ function build(row: string, market: "US" | "TH", hasClass: boolean): { stock: St
     "1M": r1((c - 0.4) * vol * 7),
     "1Y": r1((d - 0.3) * vol * 30),
   };
+  // bond funds earn roughly their interest over a year, plus a little price change
+  if (sector === "ETF ตราสารหนี้") changes["1Y"] = r1((div ?? 3) + (d - 0.5) * vol * 6);
   const lo = 0.9 + hash(symbol + "s") * 0.07; // where price sits between support and resistance varies by stock
   return {
     cls,
@@ -267,16 +308,42 @@ function build(row: string, market: "US" | "TH", hasClass: boolean): { stock: St
   };
 }
 
+function buildForeign(row: string) {
+  const f = row.split("|");
+  const b = build(f.slice(0, 9).join("|"), "US", false);
+  b.stock.country = f[9];
+  return b;
+}
+
+/** Gold and currencies: priced, so they get a chart and can be held */
+const SPECIAL: { stock: StockProfile; cls: UniverseClass | "cash" }[] = [
+  special("GOLD96", "Thai gold bar 96.5%", "ทองคำแท่ง 96.5% (บาทละ)", "ทองคำ", "THB", 66000, 0.9, "🥇", "gold", "ราคาขายทองคำแท่งไทยต่อน้ำหนัก 1 บาท (15.244 กรัม) ขึ้นลงตามทองโลกและค่าเงินบาท"),
+  special("XAU", "Gold spot (USD/oz)", "ทองคำโลก (ดอลลาร์/ออนซ์)", "ทองคำ", "USD", 4250, 1, "🪙", "gold", "ราคาทองคำโลกเป็นดอลลาร์ต่อออนซ์ ถ้าเงินบาทแข็ง ทองไทยอาจขึ้นน้อยกว่าทองโลก"),
+  special("USDTHB", "US Dollar / Thai Baht", "ดอลลาร์ / บาท (1 ดอลลาร์)", "ค่าเงิน", "THB", 32.8, 0.35, "💵", "cash", "1 ดอลลาร์แลกได้กี่บาท ถ้าตัวเลขขึ้น = บาทอ่อน ของนำเข้าและหุ้นอเมริกาแพงขึ้นในรูปบาท"),
+  special("JPYTHB", "Japanese Yen / Thai Baht", "เยน / บาท (100 เยน)", "ค่าเงิน", "THB", 21.15, 0.45, "💴", "cash", "100 เยนแลกได้กี่บาท ถ้าตัวเลขลง = เยนอ่อน ไปเที่ยวญี่ปุ่นถูกลง"),
+];
+
+function special(symbol: string, name: string, nameTh: string, sector: string, currency: "USD" | "THB", price: number, vol: number, emoji: string, cls: UniverseClass | "cash", about: string) {
+  const b = build(`${symbol}|${name}|${nameTh}|${sector}|${price}|0|0|${vol}|${emoji}`, currency === "THB" ? "TH" : "US", false);
+  b.stock.about = about;
+  b.stock.currency = currency;
+  if (symbol === "GOLD96") b.stock.changes["1Y"] = 38.5;
+  if (symbol === "XAU") b.stock.changes["1Y"] = 41.2;
+  return { stock: b.stock, cls };
+}
+
 const BUILT = [
   ...US.split("\n").map((r) => build(r, "US", false)),
   ...TH.split("\n").map((r) => build(r, "TH", false)),
   ...ETF.split("\n").map((r) => build(r, "US", true)),
+  ...FOREIGN.split("\n").map(buildForeign),
 ];
+for (const b of BUILT) if (COUNTRY[b.stock.symbol]) b.stock.country = COUNTRY[b.stock.symbol];
 
-export const UNIVERSE_STOCKS: StockProfile[] = BUILT.map((b) => b.stock);
-const CLASS_OF = new Map(BUILT.map((b) => [b.stock.symbol, b.cls]));
+export const UNIVERSE_STOCKS: StockProfile[] = [...BUILT.map((b) => b.stock), ...SPECIAL.map((b) => b.stock)];
+const CLASS_OF = new Map<string, UniverseClass | "cash">([...BUILT.map((b) => [b.stock.symbol, b.cls] as const), ...SPECIAL.map((b) => [b.stock.symbol, b.cls] as const)]);
 /** asset class for any symbol (ETFs of bonds/gold are not "stocks" in the allocation) */
-export function classOfSymbol(symbol: string, market: "US" | "TH"): UniverseClass {
+export function classOfSymbol(symbol: string, market: "US" | "TH"): UniverseClass | "cash" {
   return CLASS_OF.get(symbol) ?? (market === "TH" ? "thaiEquity" : "globalEquity");
 }
 

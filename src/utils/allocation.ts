@@ -195,3 +195,32 @@ export function wholePlan(p: InvestorProfile, profileSet: boolean, holdings: Hol
   const equityBudget = profileSet ? money.equityMonthly : monthlyBudget;
   return { snap, target, notes, money, equityBudget };
 }
+
+/** Funds that fit each part of the plan. `symbol` = has a chart in the app. Examples to study, not recommendations. */
+export const FUND_PICKS: Record<AssetClass, { symbol?: string; name: string; why: string }[]> = {
+  cash: [
+    { name: "กองทุนรวมตลาดเงิน", why: "พักเงินสำรอง ถอนได้ใน 1–2 วัน" },
+    { name: "บัญชีออมทรัพย์ดิจิทัล", why: "ไม่มีความเสี่ยงราคา" },
+  ],
+  bond: [
+    { name: "พันธบัตรออมทรัพย์", why: "รัฐบาลค้ำ ดอกเบี้ยแน่นอน ซื้อผ่านแอปธนาคาร" },
+    { name: "กองทุนตราสารหนี้ระยะสั้น", why: "ซื้อทีละน้อยได้ทุกเดือน" },
+    { symbol: "BND", name: "BND ตราสารหนี้อเมริกาทั้งตลาด", why: "กระจายพันธบัตรหลายพันตัวในกองเดียว" },
+    { symbol: "SHY", name: "SHY พันธบัตรสหรัฐฯ 1–3 ปี", why: "ราคานิ่ง เหมาะเงินที่ใช้ใน 1–3 ปี" },
+  ],
+  thaiEquity: [
+    { symbol: "TDEX", name: "TDEX กองทุนดัชนี SET50", why: "ได้หุ้นใหญ่ 50 ตัวของไทยในกองเดียว" },
+    { name: "กองทุนหุ้นปันผลไทย", why: "เน้นหุ้นจ่ายปันผลสม่ำเสมอ" },
+  ],
+  globalEquity: [
+    { symbol: "VOO", name: "VOO กองทุนดัชนี S&P 500", why: "บริษัทใหญ่ 500 แห่งของอเมริกา ค่าธรรมเนียมต่ำ" },
+    { symbol: "VT", name: "VT กองทุนหุ้นทั้งโลก", why: "หุ้นเกือบทุกประเทศในกองเดียว" },
+    { symbol: "QQQ", name: "QQQ กองทุน Nasdaq-100", why: "เน้นหุ้นเทคโนโลยี โตเร็วแต่แกว่งแรงกว่า" },
+  ],
+  gold: [
+    { symbol: "GLD", name: "GLD กองทุนทองคำ", why: "ราคาวิ่งตามทองโลก ไม่ต้องเก็บทองจริง" },
+    { name: "ออมทอง / ทองแท่ง", why: "จับต้องได้ แต่มีส่วนต่างราคาซื้อ-ขาย" },
+  ],
+};
+
+export const CORE_FUNDS = ["VOO", "VT", "TDEX", "BND", "SHY", "GLD"];

@@ -414,6 +414,10 @@ export const MOCK_NEWS: NewsItem[] = [
   }),
 ];
 
+// regional / market-wide news lives in markets.ts and is appended here
+import { REGIONAL_NEWS } from "./markets";
+MOCK_NEWS.push(...REGIONAL_NEWS);
+
 export function newsForSymbol(symbol: string): NewsItem[] {
   return MOCK_NEWS.filter((n) => n.symbols.includes(symbol)).sort((a, b) => b.publishedAt - a.publishedAt);
 }

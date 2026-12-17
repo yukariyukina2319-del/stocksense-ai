@@ -8,7 +8,9 @@ export function Screen({
   refreshing,
   onRefresh,
   edges = ["top"],
+  bg = "bg-white dark:bg-night",
 }: {
+  bg?: string;
   children: React.ReactNode;
   scroll?: boolean;
   refreshing?: boolean;
@@ -16,7 +18,7 @@ export function Screen({
   edges?: ("top" | "bottom")[];
 }) {
   return (
-    <SafeAreaView edges={edges} className="flex-1 bg-white dark:bg-night">
+    <SafeAreaView edges={edges} className={`flex-1 ${bg}`}>
       {scroll ? (
         <ScrollView
           className="flex-1"

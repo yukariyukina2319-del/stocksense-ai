@@ -1,10 +1,11 @@
 import type { NewsItem, StockProfile } from "@/types";
+import { SECTORS } from "@/data/markets";
 import { plainText } from "./format";
 
 /** Mock FX used only to put US and Thai stocks in one portfolio total. */
-export const USD_THB = 34;
+export const USD_THB = 32.8;
 
-export type Action = "buy" | "wait" | "skip";
+export type Action = "buy" | "wait" | "skip" | "trim";
 
 export interface Holding {
   symbol: string;
@@ -23,12 +24,17 @@ export interface Advice {
   suggestTHB?: number;
   /** portfolio weight in % after current holdings */
   weightPct: number;
+  /** price levels in the stock's own currency: when to buy, take profit, and re-think */
+  buyBelow: number;
+  sellAbove: number;
+  reviewBelow: number;
 }
 
 export const ACTION_LABEL: Record<Action, string> = {
   buy: "ทยอยซื้อได้",
   wait: "รอจังหวะ",
   skip: "ยังไม่ต้องซื้อ",
+  trim: "ขายบางส่วน",
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -54,7 +60,7 @@ export function portfolioValue(holdings: Holding[], stocks: StockProfile[]) {
  * Transparent, rule-based "what to do today" for one stock. Every rule shows up in `reasons`
  * so the user can see exactly why. It is a learning aid, not investment advice.
  */
-export function adviseStock(stock: StockProfile, news: NewsItem[], weightPct: number): Omit<Advice, "suggestTHB"> & { score: number } {
+export function adviseStock(stock: StockProfile, news: NewsItem[], weightPct: number, holding?: Holding): Omit<Advice, "suggestTHB"> & { score: number } {
   const now = Date.now();
   const reasons: string[] = [];
   let score = 0;
@@ -104,25 +110,57 @@ export function adviseStock(stock: StockProfile, news: NewsItem[], weightPct: nu
   }
   if (stock.volatility >= 3) reasons.push("หุ้นแกว่งแรง ถ้าจะซื้อให้ซื้อน้อยกว่าปกติ");
 
+  // 4b) industry trend
+  const sector = SECTORS.find((x) => x.examples.includes(stock.symbol));
+  if (sector?.trend === "up") {
+    score += 1;
+    reasons.push(`อุตสาหกรรม${sector.name}กำลังมา: ${sector.why}`);
+  } else if (sector?.trend === "down") {
+    score -= 1;
+    reasons.push(`อุตสาหกรรม${sector.name}กำลังซบ: ${sector.why}`);
+  }
+
   // 5) concentration
   if (weightPct >= 35) {
     score = Math.min(score, -1);
     reasons.push(`พอร์ตถือตัวนี้ ${weightPct.toFixed(0)}% แล้ว ไม่ควรเกิน 35% ต่อหุ้นหนึ่งตัว`);
   }
 
-  const action: Action = score >= 2 ? "buy" : score >= 0 ? "wait" : "skip";
+  let action: Action = score >= 2 ? "buy" : score >= 0 ? "wait" : "skip";
+  const buyBelow = Number((stock.support + span * 0.3).toFixed(2));
+  const sellAbove = Number(stock.resistance.toFixed(2));
+  const reviewBelow = Number((stock.support * 0.95).toFixed(2));
+
+  // 6) when to sell (only for what you hold)
+  let trimWhy = "";
+  if (holding && holding.shares > 0) {
+    const gain = holding.avgCost > 0 ? ((stock.price - holding.avgCost) / holding.avgCost) * 100 : 0;
+    if (weightPct >= 45) trimWhy = `ตัวนี้หนักเกินไป (${weightPct.toFixed(0)}% ของพอร์ต) ขายบางส่วนให้เหลือไม่เกิน 35%`;
+    else if (stock.price >= sellAbove * 0.98 && gain >= 20) trimWhy = `กำไรแล้ว ${gain.toFixed(0)}% และราคาถึงแนวต้าน ขายทำกำไรบางส่วน เช่น 1 ใน 4`;
+    else if (stock.price < reviewBelow && newsScore <= -3) trimWhy = "ราคาหลุดแนวรับพร้อมข่าวร้าย ทบทวนเหตุผลที่ซื้อ ถ้าเหตุผลเปลี่ยนไปแล้วให้ลดขนาด";
+    if (trimWhy) {
+      action = "trim";
+      reasons.unshift(trimWhy);
+    }
+  }
+
   const headline =
-    action === "buy"
+    action === "trim"
+      ? trimWhy
+      : action === "buy"
       ? "ข่าวหนุนและราคายังไม่แพง แบ่งซื้อทีละน้อยได้"
       : action === "wait"
         ? "ยังไม่มีจังหวะชัด ถือไว้หรือรอดูก่อน"
         : "มีเหตุผลให้รอ ยังไม่ต้องซื้อเพิ่มวันนี้";
-  return { stock, action, headline, reasons, weightPct, score };
+  return { stock, action, headline, reasons, weightPct, score, buyBelow, sellAbove, reviewBelow };
 }
 
-export function buildPlan(stocks: StockProfile[], news: NewsItem[], holdings: Holding[], monthlyBudgetTHB: number): Advice[] {
+const ORDER: Action[] = ["trim", "buy", "wait", "skip"];
+
+export function buildPlan(stocks: StockProfile[], news: NewsItem[], holdings: Holding[], monthlyBudgetTHB: number, totalTHB?: number): Advice[] {
   const pv = portfolioValue(holdings, stocks);
-  const raw = stocks.map((s) => adviseStock(s, news, pv.value ? ((pv.bySymbol[s.symbol] ?? 0) / pv.value) * 100 : 0));
+  const base = totalTHB && totalTHB > 0 ? totalTHB : pv.value;
+  const raw = stocks.map((s) => adviseStock(s, news, base ? ((pv.bySymbol[s.symbol] ?? 0) / base) * 100 : 0, holdings.find((h) => h.symbol === s.symbol)));
   const buys = raw.filter((r) => r.action === "buy");
   // spread a weekly slice of the monthly budget over today's "buy" list; half size for jumpy stocks
   const weekly = monthlyBudgetTHB / 4;
@@ -133,7 +171,7 @@ export function buildPlan(stocks: StockProfile[], news: NewsItem[], holdings: Ho
         const share = weekly / buys.length;
         suggestTHB = Math.round((r.stock.volatility >= 3 ? share / 2 : share) / 100) * 100;
       }
-      return { stock: r.stock, action: r.action, headline: r.headline, reasons: r.reasons, weightPct: r.weightPct, suggestTHB };
+      return { stock: r.stock, action: r.action, headline: r.headline, reasons: r.reasons, weightPct: r.weightPct, suggestTHB, buyBelow: r.buyBelow, sellAbove: r.sellAbove, reviewBelow: r.reviewBelow };
     })
-    .sort((a, b) => ["buy", "wait", "skip"].indexOf(a.action) - ["buy", "wait", "skip"].indexOf(b.action));
+    .sort((a, b) => ORDER.indexOf(a.action) - ORDER.indexOf(b.action));
 }

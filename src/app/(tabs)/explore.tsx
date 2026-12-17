@@ -8,10 +8,11 @@ import { Chip, EmptyState, SectionTitle } from "@/components/ui";
 import { useAsync } from "@/context/useAsync";
 import { useSettings } from "@/context/SettingsContext";
 import { MOCK_STOCKS } from "@/data/stocks";
+import { popular50, steady20, topGainers50 } from "@/data/collections";
 import { THAI_BONDS, UNIVERSE_COUNT, type BondInfo } from "@/data/universe";
 import type { StockProfile } from "@/types";
 
-type MarketFilter = "all" | "US" | "TH" | "ETF" | "BOND";
+type MarketFilter = "all" | "US" | "TH" | "JP" | "CN" | "OTHER" | "ETF" | "GOLDFX" | "BOND" | "HOT" | "TOP" | "STEADY";
 const PAGE = 25;
 
 const QUICK = ["NVDA", "AAPL", "TSLA", "PTT", "AOT", "DELTA"];
@@ -39,9 +40,29 @@ export default function ExploreScreen() {
   }, [repository, debounced]);
 
   const isEtf = (s: StockProfile) => s.sector.startsWith("ETF");
-  const filtered = (results.data?.profiles ?? []).filter((s: StockProfile) =>
-    market === "all" ? true : market === "ETF" ? isEtf(s) : market === "BOND" ? false : s.market === market && !isEtf(s),
-  );
+  const isGoldFx = (s: StockProfile) => s.sector === "ทองคำ" || s.sector === "ค่าเงิน";
+  const plain = (s: StockProfile) => !isEtf(s) && !isGoldFx(s);
+  const collection = market === "HOT" ? popular50() : market === "TOP" ? topGainers50() : market === "STEADY" ? steady20() : null;
+  const match = (s: StockProfile) =>
+    market === "all"
+      ? true
+      : market === "ETF"
+        ? isEtf(s)
+        : market === "GOLDFX"
+          ? isGoldFx(s)
+          : market === "JP"
+            ? s.country === "ญี่ปุ่น"
+            : market === "CN"
+              ? s.country === "จีน"
+              : market === "OTHER"
+                ? !!s.country && s.country !== "ญี่ปุ่น" && s.country !== "จีน"
+                : market === "US" || market === "TH"
+                  ? s.market === market && plain(s) && !s.country
+                  : false;
+  const live = new Map((results.data?.profiles ?? []).map((p) => [p.symbol, p]));
+  const filtered = collection
+    ? collection.map((c) => live.get(c.symbol) ?? c).filter((c) => !debounced || live.has(c.symbol))
+    : (results.data?.profiles ?? []).filter(match);
   const q = debounced.toLowerCase();
   const bonds = market === "all" || market === "BOND" ? THAI_BONDS.filter((b) => !q || `${b.name} ${b.kind}`.toLowerCase().includes(q)) : [];
   const movers = [...MOCK_STOCKS].sort((a, b) => Math.abs(b.changes["1D"]) - Math.abs(a.changes["1D"])).slice(0, 3);
@@ -77,9 +98,27 @@ export default function ExploreScreen() {
         <Chip label="ทั้งหมด" active={market === "all"} onPress={() => setMarket("all")} />
         <Chip label="หุ้นอเมริกา" icon="🇺🇸" active={market === "US"} onPress={() => setMarket("US")} />
         <Chip label="หุ้นไทย" icon="🇹🇭" active={market === "TH"} onPress={() => setMarket("TH")} />
+        <Chip label="ญี่ปุ่น" icon="🇯🇵" active={market === "JP"} onPress={() => setMarket("JP")} />
+        <Chip label="จีน" icon="🇨🇳" active={market === "CN"} onPress={() => setMarket("CN")} />
+        <Chip label="ประเทศอื่น" icon="🌍" active={market === "OTHER"} onPress={() => setMarket("OTHER")} />
         <Chip label="ETF / กองทุน" active={market === "ETF"} onPress={() => setMarket("ETF")} />
+        <Chip label="ทอง / ค่าเงิน" icon="🥇" active={market === "GOLDFX"} onPress={() => setMarket("GOLDFX")} />
         <Chip label="ตราสารหนี้ไทย" active={market === "BOND"} onPress={() => setMarket("BOND")} />
       </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-1 mt-2">
+        <Chip label="ยอดฮิต 50" icon="🔥" active={market === "HOT"} onPress={() => setMarket("HOT")} />
+        <Chip label="ทำเงินสูงสุด 50" icon="🚀" active={market === "TOP"} onPress={() => setMarket("TOP")} />
+        <Chip label="ซื้อแล้วไม่ค่อยตก 20" icon="🛡️" active={market === "STEADY"} onPress={() => setMarket("STEADY")} />
+      </ScrollView>
+      {collection ? (
+        <Text className="mt-2 text-sm leading-6 text-ink-soft dark:text-zinc-400">
+          {market === "HOT"
+            ? "สินทรัพย์ที่คนไทยและนักลงทุนทั่วโลกนิยมถือ เรียงตามความนิยม"
+            : market === "TOP"
+              ? "เรียงจากผลตอบแทน 1 ปีสูงสุด (ข้อมูลจำลอง) อดีตไม่ได้บอกอนาคต ตัวที่ขึ้นแรงมักแกว่งแรงด้วย"
+              : "ราคาแกว่งน้อยที่สุดต่อวัน และยังเป็นบวกใน 1 ปี เหมาะเป็นฐานของพอร์ต แต่ผลตอบแทนมักไม่สูง"}
+        </Text>
+      ) : null}
 
       {!debounced && market === "all" ? (
         <>
@@ -113,10 +152,19 @@ export default function ExploreScreen() {
       {!results.loading && filtered.length === 0 && bonds.length === 0 && !(results.data?.extra.length) ? (
         <EmptyState emoji="🤔" title="ไม่พบหุ้นที่ค้นหา" body="ลองพิมพ์ชื่อย่อภาษาอังกฤษ เช่น NVDA หรือ PTT" />
       ) : null}
-      {filtered.slice(0, shown).map((s) => {
+      {filtered.slice(0, shown).map((s, idx) => {
         const watched = watchlist.includes(s.symbol);
         return (
           <View key={s.symbol}>
+            {collection ? (
+              <Text className="mt-2 text-xs text-ink-soft dark:text-zinc-500">
+                #{idx + 1} · 1 ปี {s.changes["1Y"] > 0 ? "+" : ""}
+                {s.changes["1Y"].toFixed(1)}% · แกว่งวันละ ~{s.volatility}%
+                {s.country ? ` · ${s.country} (ซื้อผ่านตลาดอเมริกา)` : ""}
+              </Text>
+            ) : s.country ? (
+              <Text className="mt-2 text-xs text-ink-soft dark:text-zinc-500">{s.country} · ซื้อผ่านตลาดอเมริกา (ADR)</Text>
+            ) : null}
             <StockRow
               stock={s}
               right={

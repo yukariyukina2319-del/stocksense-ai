@@ -92,7 +92,7 @@ export default function HomeScreen() {
 }
 
 function AssistantCard({ plan, profileSet }: { plan: ReturnType<typeof buildPlan>; profileSet: boolean }) {
-  const groups = (["buy", "wait", "skip"] as const).map((k) => ({ k, items: plan.filter((p) => p.action === k) })).filter((g) => g.items.length);
+  const groups = (["trim", "buy", "wait", "skip"] as const).map((k) => ({ k, items: plan.filter((p) => p.action === k) })).filter((g) => g.items.length);
   return (
     <Pressable onPress={() => router.push("/portfolio")} className="mt-6 rounded-2xl bg-zinc-50 p-4 active:opacity-70 dark:bg-night-card">
       <View className="mb-2 flex-row items-center">
