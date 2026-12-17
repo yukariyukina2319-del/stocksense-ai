@@ -168,6 +168,23 @@ function LivePriceBar() {
   const live = useLiveQuotes();
   const [showSrc, setShowSrc] = useState(false);
   const t = (ms: number) => new Date(ms).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+  const { repository } = useSettings();
+  const inClaude = !!(globalThis as unknown as { claude?: unknown }).claude;
+  if (repository.isLive) {
+    return (
+      <Text className="mt-3 text-xs leading-5 text-ink-soft dark:text-zinc-500">
+        ราคาจริงจาก API · อัปเดตอัตโนมัติทุก 1 นาที (ตัวที่ API ไม่มีข้อมูลจะบอกว่าเป็นราคาจำลอง)
+      </Text>
+    );
+  }
+  if (!inClaude) {
+    return (
+      <Pressable onPress={() => router.push("/settings")} className="mt-3 flex-row items-center rounded-xl border border-zinc-200 px-3 py-2.5 dark:border-night-line">
+        <Ionicons name="pulse" size={16} color="#71717A" />
+        <Text className="ml-2 flex-1 text-[13px] leading-5 text-ink dark:text-zinc-200">ตอนนี้เป็นราคาจำลอง · แตะเพื่อใส่ Finnhub API Key แล้วเปลี่ยนเป็นข้อมูลจริง</Text>
+      </Pressable>
+    );
+  }
   if (!liveQuotes) {
     return (
       <Pressable

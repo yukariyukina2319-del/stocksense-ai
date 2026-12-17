@@ -20,7 +20,7 @@ export function StockRow({ stock, right, last }: { stock: StockProfile; right?: 
       <View className="flex-1">
         <Text className="text-[17px] font-bold text-ink dark:text-white">{stock.symbol}</Text>
         <Text className="mt-0.5 text-sm text-ink-soft dark:text-zinc-400" numberOfLines={1}>
-          {stock.nameTh} · {mood.label}
+          {stock.nameTh} · {stock.simulated ? "ราคาจำลอง (API ไม่มีข้อมูลตัวนี้)" : mood.label}
         </Text>
       </View>
       <View className="items-end">

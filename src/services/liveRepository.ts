@@ -10,6 +10,21 @@ import type { NewsProvider, RawNews, Repository, ServiceConfig, StockDataProvide
 
 const TTL = 5 * 60 * 1000;
 
+/** Finnhub free tier allows 60 calls a minute: keep under 50 in any rolling minute. */
+const calls: number[] = [];
+async function limited<T>(fn: () => Promise<T>): Promise<T> {
+  for (;;) {
+    const now = Date.now();
+    while (calls.length && now - calls[0] > 60_000) calls.shift();
+    if (calls.length < 50) break;
+    await new Promise((r) => setTimeout(r, 60_000 - (now - calls[0]) + 50));
+  }
+  calls.push(Date.now());
+  return fn();
+}
+// gold and currencies are not on the free stock quote endpoint
+const NOT_ON_PROVIDER = new Set(["GOLD96", "XAU", "USDTHB", "JPYTHB"]);
+
 class Cache {
   private store = new Map<string, { at: number; value: unknown }>();
   async get<T>(key: string, load: () => Promise<T>, ttl = TTL): Promise<T> {
@@ -63,9 +78,17 @@ export function createLiveRepository(config: ServiceConfig): Repository {
   async function getStock(symbol: string): Promise<StockProfile | undefined> {
     const base = findMockStock(symbol);
     try {
-      const quote = await cache.get(`q:${symbol}`, () => provider.getQuote(providerSymbol(symbol)), 60 * 1000);
+      if (NOT_ON_PROVIDER.has(symbol)) throw new Error("not on provider");
+      const quote = await cache.get(`q:${symbol}`, () => limited(() => provider.getQuote(providerSymbol(symbol))), 60 * 1000);
+      const ratio = base ? quote.price / base.price : 1;
       const profile: StockProfile = base
-        ? { ...base, price: quote.price, changes: { ...base.changes, "1D": quote.changePct } }
+        ? {
+            ...base,
+            price: quote.price,
+            changes: { ...base.changes, "1D": quote.changePct },
+            support: Number((base.support * ratio).toFixed(2)),
+            resistance: Number((base.resistance * ratio).toFixed(2)),
+          }
         : {
             symbol,
             name: symbol,
@@ -87,7 +110,7 @@ export function createLiveRepository(config: ServiceConfig): Repository {
           };
       return profile;
     } catch {
-      return base;
+      return base ? { ...base, simulated: true } : undefined;
     }
   }
 

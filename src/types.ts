@@ -18,6 +18,8 @@ export interface StockProfile {
   sector: string;
   /** country of the company when it is not obvious from the market (e.g. Japanese ADR) */
   country?: string;
+  /** true when a live provider could not price it and the app shows simulated data */
+  simulated?: boolean;
   logoEmoji: string;
   /** one-line explanation of what the company does, in plain Thai */
   about: string;
