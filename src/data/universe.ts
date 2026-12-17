@@ -338,7 +338,11 @@ const BUILT = [
   ...ETF.split("\n").map((r) => build(r, "US", true)),
   ...FOREIGN.split("\n").map(buildForeign),
 ];
-for (const b of BUILT) if (COUNTRY[b.stock.symbol]) b.stock.country = COUNTRY[b.stock.symbol];
+for (const b of BUILT) {
+  if (COUNTRY[b.stock.symbol]) b.stock.country = COUNTRY[b.stock.symbol];
+  // gold funds follow the gold price
+  if (b.stock.symbol === "GLD" || b.stock.symbol === "IAU") b.stock.changes = { ...b.stock.changes, "1M": 3.1, "1Y": 39.6 };
+}
 
 export const UNIVERSE_STOCKS: StockProfile[] = [...BUILT.map((b) => b.stock), ...SPECIAL.map((b) => b.stock)];
 const CLASS_OF = new Map<string, UniverseClass | "cash">([...BUILT.map((b) => [b.stock.symbol, b.cls] as const), ...SPECIAL.map((b) => [b.stock.symbol, b.cls] as const)]);

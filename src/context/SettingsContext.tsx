@@ -24,6 +24,7 @@ interface Prefs {
   profile: InvestorProfile;
   profileSet: boolean;
   otherAssets: OtherAsset[];
+  liveQuotes: boolean;
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -40,6 +41,7 @@ const DEFAULT_PREFS: Prefs = {
   profile: DEFAULT_PROFILE,
   profileSet: false,
   otherAssets: [],
+  liveQuotes: false,
 };
 
 const EMPTY_KEYS: ApiKeys = { finnhub: "", alphaVantage: "", anthropic: "" };

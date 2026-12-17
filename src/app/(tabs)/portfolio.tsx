@@ -9,7 +9,9 @@ import { useSettings } from "@/context/SettingsContext";
 import { classOfSymbol } from "@/data/universe";
 import type { StockProfile } from "@/types";
 import { ACTION_LABEL, USD_THB, adviseStock, buildPlan, portfolioValue, toTHB, type Advice } from "@/utils/advisor";
-import { CLASSES, CLASS_META, CORE_FUNDS, FUND_PICKS, wholePlan, type AssetClass, type Goal, type MoneyPlan, type Risk } from "@/utils/allocation";
+import { recommend, type ClassRec } from "@/utils/recommend";
+import { useLiveQuotes } from "@/services/liveQuotes";
+import { CLASSES, CLASS_META, CORE_FUNDS, PICK_SYMBOLS, wholePlan, type AssetClass, type Goal, type MoneyPlan, type Risk } from "@/utils/allocation";
 import { formatPct, formatPrice } from "@/utils/format";
 
 const thb = (n: number) => `฿${Math.round(n).toLocaleString("en-US")}`;
@@ -25,7 +27,7 @@ type Tab = "overview" | "plan" | "today";
 export default function PortfolioScreen() {
   const { repository, watchlist, holdings, monthlyBudget, profile, profileSet, otherAssets, isDark } = useSettings();
   const symbols = useMemo(
-    () => Array.from(new Set([...holdings.map((h) => h.symbol), ...watchlist, ...CORE_FUNDS])),
+    () => Array.from(new Set([...holdings.map((h) => h.symbol), ...watchlist, ...CORE_FUNDS, ...PICK_SYMBOLS])),
     [holdings, watchlist],
   );
   const data = useAsync(
@@ -36,7 +38,7 @@ export default function PortfolioScreen() {
       ]);
       return { stocks, news };
     },
-    [repository, symbols.join(",")],
+    [repository, symbols.join(","), useLiveQuotes().updatedAt],
     REFRESH_MS,
   );
   const [tab, setTab] = useState<Tab>("overview");
@@ -249,16 +251,26 @@ export default function PortfolioScreen() {
         </View>
         {notes.length ? <Text className="mx-4 mt-2 text-[13px] leading-5 text-ink-soft dark:text-zinc-500">{notes.join(" · ")}</Text> : null}
 
-        {monthlyTotal > 0 ? <SplitCard title="เงินลงทุนเดือนนี้" total={monthlyTotal} parts={money.monthly} /> : null}
-        {lumpTotal > 0 ? <SplitCard title="เงินเย็น" total={lumpTotal} parts={money.lump} lumpMonths={money.lumpMonths} /> : null}
+        {monthlyTotal > 0 && data.data ? (
+          <SplitCard title="เงินลงทุนเดือนนี้" total={monthlyTotal} parts={money.monthly} recs={recommend(profile, money, stocks, data.data.news, holdings)} />
+        ) : null}
+        {lumpTotal > 0 && data.data ? (
+          <SplitCard
+            title="เงินเย็น"
+            total={lumpTotal}
+            parts={money.lump}
+            lumpMonths={money.lumpMonths}
+            recs={recommend(profile, { ...money, monthly: money.lump }, stocks, data.data.news, holdings)}
+          />
+        ) : null}
       </>
     );
   }
 
-  function SplitCard({ title, total: sum, parts, lumpMonths }: { title: string; total: number; parts: Record<AssetClass, number>; lumpMonths?: number }) {
+  function SplitCard({ title, total: sum, parts, lumpMonths, recs }: { title: string; total: number; parts: Record<AssetClass, number>; lumpMonths?: number; recs: ClassRec[] }) {
     return (
       <>
-        <GroupHeader title={`${title} ${thb(sum)}`} note="แต่ละส่วนลงในกองทุนไหนได้บ้าง (ตัวอย่างให้ศึกษา)" />
+        <GroupHeader title={`${title} ${thb(sum)}`} note="วันนี้ควรซื้อไหม ซื้อตัวไหนกี่% คิดจากสถิติและเป้าหมายของคุณ · แตะเพื่อดูกราฟ" />
         <View className={CARD}>
           {CLASSES.filter((c) => parts[c] > 0).map((c, i) => {
             const stock = c === "thaiEquity" || c === "globalEquity";
@@ -272,23 +284,39 @@ export default function PortfolioScreen() {
                 {lumpMonths && stock ? (
                   <Text className="ml-4 mt-0.5 text-[13px] text-ink-soft dark:text-zinc-400">ทยอยเดือนละ ~{thb(parts[c] / lumpMonths)} นาน {lumpMonths} เดือน</Text>
                 ) : null}
-                <View className="ml-4 mt-2">
-                  {FUND_PICKS[c].map((f) => (
-                    <Pressable
-                      key={f.name}
-                      disabled={!f.symbol}
-                      onPress={() => f.symbol && router.push(`/stock/${f.symbol}`)}
-                      className="mb-1.5 flex-row items-start"
-                    >
-                      <Text className="mr-1 text-[13px] text-ink-soft">•</Text>
-                      <Text className="flex-1 text-[13px] leading-5 text-ink dark:text-zinc-300">
-                        <Text className="font-semibold">{f.name}</Text>
-                        <Text className="text-ink-soft dark:text-zinc-400"> · {f.why}</Text>
+                {(() => {
+                  const rec = recs.find((x) => x.cls === c);
+                  if (!rec) return null;
+                  return (
+                    <View className="ml-4 mt-2">
+                      <Text className={`mb-2 text-[13px] font-semibold ${rec.verdict === "none" ? "text-ink-soft" : "text-ink dark:text-white"}`}>
+                        {rec.verdict === "half" ? "◐ " : rec.verdict === "buy" ? "● " : "○ "}
+                        {rec.verdictText}
                       </Text>
-                      {f.symbol ? <Ionicons name="chevron-forward" size={13} color="#C7C7CC" /> : null}
-                    </Pressable>
-                  ))}
-                </View>
+                      {rec.picks.map((f) => (
+                        <Pressable
+                          key={f.key}
+                          disabled={!f.symbol}
+                          onPress={() => f.symbol && router.push(`/stock/${f.symbol}`)}
+                          className="mb-2.5"
+                        >
+                          <View className="flex-row items-center">
+                            <Text className="w-12 text-[15px] font-bold text-ink dark:text-white">{f.pct}%</Text>
+                            <Text className="flex-1 text-[14px] font-semibold text-ink dark:text-zinc-100" numberOfLines={1}>
+                              {f.label}
+                            </Text>
+                            <Text className="text-[13px] text-ink-soft dark:text-zinc-400">{thb(lumpMonths && stock ? (parts[c] * f.pct) / 100 : f.amountTHB)}</Text>
+                            {f.symbol ? <Ionicons name="chevron-forward" size={13} color="#C7C7CC" style={{ marginLeft: 4 }} /> : null}
+                          </View>
+                          <View className="ml-12 mt-1 h-1 rounded-full bg-zinc-100 dark:bg-[#2C2C2E]">
+                            <View style={{ width: `${f.pct}%` }} className="h-1 rounded-full bg-zinc-500" />
+                          </View>
+                          <Text className="ml-12 mt-1 text-[12px] leading-[18px] text-ink-soft dark:text-zinc-400">{f.why}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  );
+                })()}
               </View>
             );
           })}

@@ -219,8 +219,9 @@ export const FUND_PICKS: Record<AssetClass, { symbol?: string; name: string; why
   ],
   gold: [
     { symbol: "GLD", name: "GLD กองทุนทองคำ", why: "ราคาวิ่งตามทองโลก ไม่ต้องเก็บทองจริง" },
-    { name: "ออมทอง / ทองแท่ง", why: "จับต้องได้ แต่มีส่วนต่างราคาซื้อ-ขาย" },
+    { symbol: "GOLD96", name: "ทองคำแท่ง / ออมทอง (บาท)", why: "จับต้องได้ แต่มีส่วนต่างราคาซื้อ-ขาย" },
   ],
 };
 
 export const CORE_FUNDS = ["VOO", "VT", "TDEX", "BND", "SHY", "GLD"];
+export const PICK_SYMBOLS = Array.from(new Set(Object.values(FUND_PICKS).flatMap((l) => l.map((x) => x.symbol).filter((x): x is string => !!x))));
