@@ -1,6 +1,6 @@
 import { MOCK_DAILY_BRIEF } from "@/data/dailyBrief";
 import { MOCK_NEWS, newsForSymbol } from "@/data/news";
-import { MOCK_STOCKS, findMockStock } from "@/data/stocks";
+import { ALL_STOCKS, findMockStock } from "@/data/stocks";
 import type { RangeKey } from "@/types";
 import { tickStock } from "@/utils/liveTick";
 import { generateSeries } from "@/utils/series";
@@ -43,7 +43,7 @@ export const mockRepository: Repository = {
 
   async search(query) {
     const q = query.trim().toLowerCase();
-    const results: SymbolSearchResult[] = MOCK_STOCKS.filter(
+    const results: SymbolSearchResult[] = ALL_STOCKS.filter(
       (s) =>
         !q ||
         s.symbol.toLowerCase().includes(q) ||

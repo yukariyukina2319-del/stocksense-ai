@@ -1,3 +1,4 @@
+import { UNIVERSE_STOCKS } from "./universe";
 import type { StockProfile } from "@/types";
 
 /**
@@ -123,6 +124,9 @@ export const MOCK_STOCKS: StockProfile[] = [
 
 export const DEFAULT_WATCHLIST = ["NVDA", "AAPL", "TSLA", "AOT", "PTT"];
 
+/** The 6 hand-written stocks (with news) plus the 200-instrument catalog. */
+export const ALL_STOCKS: StockProfile[] = [...MOCK_STOCKS, ...UNIVERSE_STOCKS];
+
 export function findMockStock(symbol: string): StockProfile | undefined {
-  return MOCK_STOCKS.find((s) => s.symbol.toUpperCase() === symbol.toUpperCase());
+  return ALL_STOCKS.find((s) => s.symbol.toUpperCase() === symbol.toUpperCase());
 }

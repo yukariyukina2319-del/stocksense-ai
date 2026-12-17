@@ -1,4 +1,5 @@
 import type { StockProfile } from "@/types";
+import { classOfSymbol } from "@/data/universe";
 import { toTHB, type Holding } from "./advisor";
 
 export type AssetClass = "cash" | "bond" | "thaiEquity" | "globalEquity" | "gold";
@@ -106,7 +107,7 @@ export function snapshot(holdings: Holding[], stocks: StockProfile[], others: Ot
   for (const h of holdings) {
     const s = stocks.find((x) => x.symbol === h.symbol);
     if (!s || h.shares <= 0) continue;
-    byClass[s.market === "TH" ? "thaiEquity" : "globalEquity"] += toTHB(s.price * h.shares, s);
+    byClass[classOfSymbol(s.symbol, s.market)] += toTHB(s.price * h.shares, s);
   }
   for (const o of others) byClass[o.cls] += Math.max(0, o.amount);
   const total = Object.values(byClass).reduce((a, b) => a + b, 0);

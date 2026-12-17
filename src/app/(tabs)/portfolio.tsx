@@ -6,7 +6,8 @@ import { Screen } from "@/components/Screen";
 import { SectionTitle } from "@/components/ui";
 import { REFRESH_MS, useAsync } from "@/context/useAsync";
 import { useSettings } from "@/context/SettingsContext";
-import { MOCK_STOCKS } from "@/data/stocks";
+import { ALL_STOCKS, findMockStock } from "@/data/stocks";
+import { THAI_BONDS } from "@/data/universe";
 import { ACTION_LABEL, USD_THB, buildPlan, portfolioValue, type Advice } from "@/utils/advisor";
 import { formatPct, formatPrice } from "@/utils/format";
 import { CLASSES, CLASS_META, EXAMPLES, wholePlan, type AssetClass, type Goal, type MoneyPlan, type Risk } from "@/utils/allocation";
@@ -194,8 +195,16 @@ function Split({ title, parts, lumpMonths }: { title: string; parts: Record<Asse
 }
 
 function Editor() {
-  const { holdings, monthlyBudget, profileSet, update, setHolding, removeHolding } = useSettings();
+  const { holdings, watchlist, monthlyBudget, profileSet, update, setHolding, removeHolding } = useSettings();
   const [budget, setBudget] = useState(String(monthlyBudget));
+  const [extra, setExtra] = useState<string[]>([]);
+  const [find, setFind] = useState("");
+  const syms = Array.from(new Set([...holdings.map((h) => h.symbol), ...watchlist, ...extra]));
+  const listed = syms.map((x) => findMockStock(x)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const fq = find.trim().toLowerCase();
+  const matches = fq
+    ? ALL_STOCKS.filter((x) => !syms.includes(x.symbol) && (x.symbol.toLowerCase().startsWith(fq) || x.nameTh.toLowerCase().includes(fq) || x.name.toLowerCase().includes(fq))).slice(0, 6)
+    : [];
   return (
     <View className="mt-6 rounded-2xl bg-zinc-50 p-4 dark:bg-night-card">
       {profileSet ? null : (
@@ -211,8 +220,8 @@ function Editor() {
           />
         </>
       )}
-      <Text className="mb-2 text-sm font-semibold text-ink dark:text-white">หุ้นที่ถืออยู่ (จำนวนหุ้น / ราคาทุนเฉลี่ย)</Text>
-      {MOCK_STOCKS.map((s) => {
+      <Text className="mb-2 text-sm font-semibold text-ink dark:text-white">หุ้น / ETF ที่ถืออยู่ (จำนวนหุ้น / ราคาทุนเฉลี่ย)</Text>
+      {listed.map((s) => {
         const h = holdings.find((x) => x.symbol === s.symbol);
         return (
           <HoldingInput
@@ -225,6 +234,31 @@ function Editor() {
           />
         );
       })}
+      <TextInput
+        value={find}
+        onChangeText={setFind}
+        placeholder="+ เพิ่มหุ้น/ETF อื่น พิมพ์ชื่อย่อ เช่น KBANK, VOO"
+        placeholderTextColor="#A1A1AA"
+        autoCapitalize="characters"
+        autoCorrect={false}
+        className="mt-1 rounded-xl bg-white px-3 py-2.5 text-base text-ink dark:bg-night dark:text-white"
+      />
+      {matches.map((m) => (
+        <Pressable
+          key={m.symbol}
+          onPress={() => {
+            setExtra((e) => [...e, m.symbol]);
+            setFind("");
+          }}
+          className="flex-row items-center border-b border-zinc-100 py-2 dark:border-night-line"
+        >
+          <Text className="w-20 text-[15px] font-semibold text-ink dark:text-white">{m.symbol}</Text>
+          <Text className="flex-1 text-sm text-ink-soft dark:text-zinc-400" numberOfLines={1}>
+            {m.nameTh}
+          </Text>
+          <Ionicons name="add-circle-outline" size={18} color="#71717A" />
+        </Pressable>
+      ))}
       <OtherAssetsEditor />
     </View>
   );
@@ -237,6 +271,7 @@ function OtherAssetsEditor() {
   const [cls, setCls] = useState<AssetClass>("bond");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
+  const [pick, setPick] = useState(false);
   const add = () => {
     const a = Number(amount.replace(/[^0-9.]/g, "")) || 0;
     if (a <= 0) return;
@@ -262,7 +297,27 @@ function OtherAssetsEditor() {
           </Pressable>
         </View>
       ))}
-      <View className="mb-2 flex-row flex-wrap">
+      <Pressable onPress={() => setPick((v) => !v)} className="mb-2 flex-row items-center">
+        <Text className="text-sm font-semibold text-ink dark:text-white">{pick ? "ซ่อนรายการ" : "เลือกจากรายการตราสารหนี้/กองทุนในไทย"}</Text>
+        <Ionicons name={pick ? "chevron-up" : "chevron-down"} size={14} color="#71717A" style={{ marginLeft: 4 }} />
+      </Pressable>
+      {pick
+        ? THAI_BONDS.map((b) => (
+            <Pressable
+              key={b.id}
+              onPress={() => {
+                setCls(b.cls);
+                setName(b.name);
+                setPick(false);
+              }}
+              className="flex-row border-b border-zinc-100 py-2 dark:border-night-line"
+            >
+              <Text className="flex-1 text-sm text-ink dark:text-zinc-200">{b.name}</Text>
+              <Text className="text-sm text-ink-soft dark:text-zinc-400">{b.yieldPct}</Text>
+            </Pressable>
+          ))
+        : null}
+      <View className="mb-2 mt-1 flex-row flex-wrap">
         {OTHER_CLASSES.map((c) => (
           <Pressable
             key={c}

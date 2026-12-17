@@ -8,9 +8,11 @@ import { Chip, EmptyState, SectionTitle } from "@/components/ui";
 import { useAsync } from "@/context/useAsync";
 import { useSettings } from "@/context/SettingsContext";
 import { MOCK_STOCKS } from "@/data/stocks";
+import { THAI_BONDS, UNIVERSE_COUNT, type BondInfo } from "@/data/universe";
 import type { StockProfile } from "@/types";
 
-type MarketFilter = "all" | "US" | "TH";
+type MarketFilter = "all" | "US" | "TH" | "ETF" | "BOND";
+const PAGE = 25;
 
 const QUICK = ["NVDA", "AAPL", "TSLA", "PTT", "AOT", "DELTA"];
 
@@ -19,6 +21,8 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [market, setMarket] = useState<MarketFilter>("all");
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [market, debounced]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(query.trim()), 300);
@@ -34,13 +38,20 @@ export default function ExploreScreen() {
     return { profiles, extra };
   }, [repository, debounced]);
 
-  const filtered = (results.data?.profiles ?? []).filter((s: StockProfile) => market === "all" || s.market === market);
+  const isEtf = (s: StockProfile) => s.sector.startsWith("ETF");
+  const filtered = (results.data?.profiles ?? []).filter((s: StockProfile) =>
+    market === "all" ? true : market === "ETF" ? isEtf(s) : market === "BOND" ? false : s.market === market && !isEtf(s),
+  );
+  const q = debounced.toLowerCase();
+  const bonds = market === "all" || market === "BOND" ? THAI_BONDS.filter((b) => !q || `${b.name} ${b.kind}`.toLowerCase().includes(q)) : [];
   const movers = [...MOCK_STOCKS].sort((a, b) => Math.abs(b.changes["1D"]) - Math.abs(a.changes["1D"])).slice(0, 3);
 
   return (
     <Screen>
-      <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">ค้นหาหุ้น</Text>
-      <Text className="mb-4 text-sm text-ink-soft dark:text-zinc-400">พิมพ์ชื่อย่อ ชื่อบริษัท หรือหมวด เช่น “น้ำมัน” “AI” “ท่องเที่ยว”</Text>
+      <Text className="pb-1 pt-3 text-2xl font-extrabold text-ink dark:text-white">ค้นหา</Text>
+      <Text className="mb-4 text-sm text-ink-soft dark:text-zinc-400">
+        หุ้น กองทุน ETF และตราสารหนี้กว่า {UNIVERSE_COUNT + MOCK_STOCKS.length} ตัว พิมพ์ชื่อย่อ ชื่อ หรือหมวด เช่น “ธนาคาร” “พันธบัตร” “ปันผล”
+      </Text>
 
       <View className="mb-3 flex-row items-center rounded-2xl bg-zinc-50 px-4 dark:bg-night-card">
         <Ionicons name="search" size={20} color="#A1A1AA" />
@@ -66,9 +77,11 @@ export default function ExploreScreen() {
         <Chip label="ทั้งหมด" active={market === "all"} onPress={() => setMarket("all")} />
         <Chip label="หุ้นอเมริกา" icon="🇺🇸" active={market === "US"} onPress={() => setMarket("US")} />
         <Chip label="หุ้นไทย" icon="🇹🇭" active={market === "TH"} onPress={() => setMarket("TH")} />
+        <Chip label="ETF / กองทุน" active={market === "ETF"} onPress={() => setMarket("ETF")} />
+        <Chip label="ตราสารหนี้ไทย" active={market === "BOND"} onPress={() => setMarket("BOND")} />
       </ScrollView>
 
-      {!debounced ? (
+      {!debounced && market === "all" ? (
         <>
           <SectionTitle title="ค้นหาด่วน" />
           <View className="flex-row flex-wrap">
@@ -89,13 +102,18 @@ export default function ExploreScreen() {
         </>
       ) : null}
 
-      <SectionTitle title={debounced ? `ผลการค้นหา “${debounced}”` : "หุ้นทั้งหมดในแอป"} />
+      {market !== "BOND" ? (
+        <SectionTitle
+          title={debounced ? `ผลการค้นหา “${debounced}”` : "รายการในแอป"}
+          subtitle={`${filtered.length} ตัว · ราคาจำลองโดยประมาณ · กดดาวเพื่อติดตาม`}
+        />
+      ) : null}
       {results.loading ? <ActivityIndicator className="my-6" /> : null}
       {results.error ? <Text className="mb-2 text-sm text-bear">ค้นหาไม่สำเร็จ: {results.error}</Text> : null}
-      {!results.loading && filtered.length === 0 && !(results.data?.extra.length) ? (
+      {!results.loading && filtered.length === 0 && bonds.length === 0 && !(results.data?.extra.length) ? (
         <EmptyState emoji="🤔" title="ไม่พบหุ้นที่ค้นหา" body="ลองพิมพ์ชื่อย่อภาษาอังกฤษ เช่น NVDA หรือ PTT" />
       ) : null}
-      {filtered.map((s) => {
+      {filtered.slice(0, shown).map((s) => {
         const watched = watchlist.includes(s.symbol);
         return (
           <View key={s.symbol}>
@@ -115,6 +133,20 @@ export default function ExploreScreen() {
           </View>
         );
       })}
+      {filtered.length > shown ? (
+        <Pressable onPress={() => setShown((n) => n + PAGE * 2)} className="my-3 items-center rounded-2xl bg-zinc-50 py-3 dark:bg-night-card">
+          <Text className="text-[15px] font-semibold text-ink dark:text-white">ดูเพิ่ม (เหลืออีก {filtered.length - shown} ตัว)</Text>
+        </Pressable>
+      ) : null}
+      {bonds.length ? (
+        <SectionTitle
+          title="ตราสารหนี้และกองทุนในไทย"
+          subtitle="ไม่มีราคาซื้อขายรายวันในแอป ใส่ในพอร์ตเป็นมูลค่าบาทได้ที่ แก้ไขพอร์ต"
+        />
+      ) : null}
+      {bonds.map((b) => (
+        <BondRow key={b.id} bond={b} />
+      ))}
       {results.data?.extra.map((r) => (
         <View key={`x-${r.symbol}`} className="mb-2 flex-row items-center rounded-2xl bg-zinc-50 p-4 dark:bg-night-card">
           <Text className="mr-3 text-base font-bold text-ink dark:text-white">{r.symbol}</Text>
@@ -125,5 +157,23 @@ export default function ExploreScreen() {
         </View>
       ))}
     </Screen>
+  );
+}
+
+function BondRow({ bond }: { bond: BondInfo }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Pressable onPress={() => setOpen((v) => !v)} className="border-b border-zinc-100 py-3 dark:border-night-line">
+      <View className="flex-row items-center">
+        <View className="flex-1 pr-3">
+          <Text className="text-[15px] font-semibold text-ink dark:text-white">{bond.name}</Text>
+          <Text className="mt-0.5 text-xs text-ink-soft dark:text-zinc-400">
+            {bond.kind} · {bond.term} · ความเสี่ยง{bond.risk}
+          </Text>
+        </View>
+        <Text className="text-[15px] font-bold text-ink dark:text-white">{bond.yieldPct}</Text>
+      </View>
+      {open ? <Text className="mt-2 text-sm leading-6 text-ink-soft dark:text-zinc-400">วิธีซื้อ: {bond.howToBuy}</Text> : null}
+    </Pressable>
   );
 }
