@@ -5,7 +5,7 @@ import { fetchLiveNews, searchNewsUrl, type LiveNews } from "@/services/liveNews
 import { CausalExplainerCard } from "@/components/CausalExplainerCard";
 import { RichText } from "@/components/RichText";
 import { Screen } from "@/components/Screen";
-import { Card, Chip, EmptyState } from "@/components/ui";
+import { Card, Chip, DataTag, EmptyState } from "@/components/ui";
 import { useAsync } from "@/context/useAsync";
 import { useSettings } from "@/context/SettingsContext";
 import type { NewsItem, Region } from "@/types";
@@ -103,7 +103,8 @@ function NewsCard({ news, expanded, onToggle }: { news: NewsItem; expanded: bool
             </Text>
           </View>
         )}
-        <Text className="mb-1 text-xs text-ink-soft dark:text-zinc-400">
+        <DataTag real={!!news.url} label={news.url ? "ข่าวจริง" : "ข่าวตัวอย่าง"} />
+        <Text className="mb-1 ml-1.5 text-xs text-ink-soft dark:text-zinc-400">
           {news.source} · {timeAgoTh(news.publishedAt)}
           {news.priceImpactPct ? ` · ${formatPct(news.priceImpactPct)}` : ""}
         </Text>
@@ -159,7 +160,10 @@ function MarketBoard({ region }: { region?: Exclude<Region, "global"> }) {
   const ups = list.filter((m) => m.m1 > 0).length;
   return (
     <Card className="mb-4">
-      <Text className="text-[15px] font-bold text-ink dark:text-white">ตลาดหุ้น{region ? REGION_META[region].label : "ทั่วโลก"} 1 เดือนนี้</Text>
+      <View className="flex-row items-center">
+        <Text className="text-[15px] font-bold text-ink dark:text-white">ตลาดหุ้น{region ? REGION_META[region].label : "ทั่วโลก"} 1 เดือนนี้</Text>
+        <DataTag real={false} />
+      </View>
       <Text className="mb-3 mt-1 text-sm leading-6 text-ink dark:text-zinc-200">
         ขึ้น {ups} จาก {list.length} ตลาด ·{" "}
         <Text className="text-bull">ดีสุด {best.country} {formatPct(best.m1)}</Text> ·{" "}
@@ -203,7 +207,10 @@ function SectorBoard() {
   const down = SECTORS.filter((s) => s.trend === "down");
   return (
     <Card className="mb-2">
-      <Text className="text-[15px] font-bold text-ink dark:text-white">อุตสาหกรรมไหนกำลังมา อันไหนกำลังซบ</Text>
+      <View className="flex-row items-center">
+        <Text className="text-[15px] font-bold text-ink dark:text-white">อุตสาหกรรมไหนกำลังมา อันไหนกำลังซบ</Text>
+        <DataTag real={false} />
+      </View>
       <Text className="mb-2 mt-1 text-xs text-ink-soft dark:text-zinc-500">แตะเพื่อดูเหตุผลและจังหวะที่มือใหม่ควรทำ</Text>
       <Text className="mb-1 mt-2 text-sm font-bold text-bull">▲ กำลังมา</Text>
       {up.map((s) => (
@@ -262,7 +269,9 @@ function RealNews({ region }: { region: RegionFilter }) {
   return (
     <Card className="mt-4">
       <View className="flex-row items-center">
-        <Text className="flex-1 text-[15px] font-bold text-ink dark:text-white">ข่าวจริงล่าสุด{region === "all" ? "" : REGION_META[region].label}</Text>
+        <Text className="text-[15px] font-bold text-ink dark:text-white">ข่าวจริงล่าสุด{region === "all" ? "" : REGION_META[region].label}</Text>
+        <DataTag real />
+        <View className="flex-1" />
         <Pressable onPress={load} disabled={state.status === "loading"} className="rounded-full bg-zinc-900 px-3 py-1.5 dark:bg-white">
           <Text className="text-[13px] font-semibold text-white dark:text-zinc-900">
             {state.status === "loading" ? "กำลังค้น…" : state.status === "idle" || stale ? "ค้นข่าวจริง" : "ค้นใหม่"}

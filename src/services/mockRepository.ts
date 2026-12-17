@@ -15,12 +15,12 @@ export const mockRepository: Repository = {
     return symbols
       .map((s) => findMockStock(s))
       .filter((s): s is NonNullable<typeof s> => Boolean(s))
-      .map((s) => withLiveQuote(s) ?? tickStock(s));
+      .map((s) => withLiveQuote(s) ?? { ...tickStock(s), priceSource: "sim" as const });
   },
 
   async getStock(symbol) {
     const s = findMockStock(symbol);
-    return s ? (withLiveQuote(s) ?? tickStock(s)) : undefined;
+    return s ? (withLiveQuote(s) ?? { ...tickStock(s), priceSource: "sim" as const }) : undefined;
   },
 
   async getSeries(symbol: string, range: RangeKey) {

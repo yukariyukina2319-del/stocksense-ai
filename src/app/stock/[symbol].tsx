@@ -6,6 +6,7 @@ import { BottomSheet } from "@/components/BottomSheet";
 import { NewsSheetContent } from "@/components/NewsSheetContent";
 import { PriceChart } from "@/components/PriceChart";
 import { RichText, Term } from "@/components/RichText";
+import { DataTag } from "@/components/ui";
 import { Screen } from "@/components/Screen";
 import { Card, ChangePill, Disclaimer, EmptyState, MoodBadge, SectionTitle, Segmented, SENTIMENT_META } from "@/components/ui";
 import { REFRESH_MS, useAsync } from "@/context/useAsync";
@@ -74,7 +75,13 @@ export default function StockDetailScreen() {
         </View>
       </View>
 
-      <Text className="mt-2 text-4xl font-extrabold text-ink dark:text-white">{formatPrice(scrub?.point.p ?? s.price, s.currency)}</Text>
+      <View className="mt-2 flex-row items-center">
+        <Text className="text-4xl font-extrabold text-ink dark:text-white">{formatPrice(scrub?.point.p ?? s.price, s.currency)}</Text>
+        <DataTag real={s.priceSource === "real"} label={s.priceSource === "real" ? "ราคาจริง" : "ราคาจำลอง"} />
+      </View>
+      <Text className="mt-1 text-xs text-ink-soft dark:text-zinc-500">
+        {s.priceSource === "real" ? "ราคาจริง · " : ""}กราฟย้อนหลัง แนวรับ-แนวต้าน และข้อมูลพื้นฐาน (P/E ปันผล) เป็นข้อมูลจำลอง
+      </Text>
       <View className="mt-2 flex-row items-center">
         <ChangePill value={scrub ? scrub.change : rangeChange} size="lg" />
         <Text className="ml-2 text-sm text-ink-soft dark:text-zinc-400">{scrub ? "เทียบกับต้นช่วง" : RANGE_CONFIG[range].label}</Text>

@@ -84,6 +84,7 @@ export function createLiveRepository(config: ServiceConfig): Repository {
       const profile: StockProfile = base
         ? {
             ...base,
+            priceSource: "real",
             price: quote.price,
             changes: { ...base.changes, "1D": quote.changePct },
             support: Number((base.support * ratio).toFixed(2)),
@@ -99,6 +100,7 @@ export function createLiveRepository(config: ServiceConfig): Repository {
             logoEmoji: "📊",
             about: "ข้อมูลบริษัทจาก API จริง (ยังไม่มีคำอธิบายภาษาไทย)",
             price: quote.price,
+            priceSource: "real",
             changes: { "1D": quote.changePct, "1W": 0, "1M": 0, "1Y": 0 },
             marketCap: "-",
             pe: null,
@@ -110,7 +112,7 @@ export function createLiveRepository(config: ServiceConfig): Repository {
           };
       return profile;
     } catch {
-      return base ? { ...base, simulated: true } : undefined;
+      return base ? { ...base, simulated: true, priceSource: "sim" } : undefined;
     }
   }
 

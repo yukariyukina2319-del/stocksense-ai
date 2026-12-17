@@ -130,6 +130,7 @@ export function withLiveQuote(stock: StockProfile): StockProfile | null {
   return {
     ...stock,
     price: q.price,
+    priceSource: "real",
     changes: { ...stock.changes, "1D": q.changePct },
     support: Number((base.support * ratio).toFixed(2)),
     resistance: Number((base.resistance * ratio).toFixed(2)),

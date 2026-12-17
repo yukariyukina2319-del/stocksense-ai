@@ -20,6 +20,8 @@ export interface StockProfile {
   country?: string;
   /** true when a live provider could not price it and the app shows simulated data */
   simulated?: boolean;
+  /** where the price shown comes from */
+  priceSource?: "real" | "sim";
   logoEmoji: string;
   /** one-line explanation of what the company does, in plain Thai */
   about: string;

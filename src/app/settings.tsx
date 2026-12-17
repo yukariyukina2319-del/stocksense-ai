@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, Switch, Text, TextInput, View } from "react-native";
 import { Screen } from "@/components/Screen";
-import { Card, Disclaimer, SectionTitle, Segmented } from "@/components/ui";
+import { Card, DataTag, Disclaimer, SectionTitle, Segmented } from "@/components/ui";
 import { useSettings, type ThemeMode } from "@/context/SettingsContext";
 import { DEFAULT_LLM_MODEL, hasLiveKey, testClaudeKey, testStockKey, type ApiKeys, type DataSourceMode, type StockProviderId } from "@/services";
 
@@ -66,6 +66,8 @@ export default function SettingsScreen() {
       </View>
 
       <Disclaimer />
+
+      <DataSourcesCard live={s.dataSource === "live"} />
 
       <SectionTitle title="การแสดงผล" />
       <Card>
@@ -223,5 +225,36 @@ function TestButton({ label, state, onPress }: { label: string; state: TestState
         </Text>
       ) : null}
     </View>
+  );
+}
+
+function DataSourcesCard({ live }: { live: boolean }) {
+  const inClaude = !!(globalThis as unknown as { claude?: unknown }).claude;
+  const rows: [string, boolean, string][] = [
+    ["ราคาหุ้นอเมริกา ETF และหุ้นต่างประเทศ (ADR)", live || inClaude, live ? "Finnhub ทุก 1 นาที" : inClaude ? "เมื่อเปิดราคาจริง: Claude ค้นเว็บทุก 15 นาที" : "ใส่ Finnhub Key เพื่อใช้ราคาจริง"],
+    ["ราคาหุ้นไทย", inClaude, inClaude ? "เมื่อเปิดราคาจริง: Claude ค้นเว็บทุก 15 นาที" : "Finnhub ฟรีไม่มีหุ้นไทย"],
+    ["ทองคำ ดอลลาร์/บาท เยน/บาท", inClaude, inClaude ? "เมื่อเปิดราคาจริง: Claude ค้นเว็บทุก 15 นาที" : "Finnhub ฟรีไม่มีข้อมูลนี้"],
+    ["ข่าว", live || inClaude, live ? "ข่าวจริงจาก Finnhub" : inClaude ? "ปุ่ม ค้นข่าวจริง ในหน้าข่าว (ข่าวอื่นเป็นตัวอย่าง)" : "ข่าวตัวอย่าง"],
+    ["กราฟย้อนหลัง แนวรับ-แนวต้าน", false, "จำลอง (ปรับให้ตรงกับราคาจริงล่าสุด)"],
+    ["สถิติ 1 ปี ความผันผวน P/E ปันผล", false, "จำลอง ใช้คำนวณ % ที่แนะนำและแผนซื้อทั้งเดือน"],
+    ["ตลาดแต่ละประเทศ และอุตสาหกรรมขาขึ้น/ขาลง", false, "จำลอง"],
+    ["ข้อมูลการเงินและพอร์ตที่คุณกรอก", true, "ของคุณเอง เก็บในเครื่องนี้"],
+  ];
+  return (
+    <>
+      <SectionTitle title="ข้อมูลไหนจริง ข้อมูลไหนจำลอง" subtitle={live ? "ตอนนี้ใช้โหมดข้อมูลจริง" : "ตอนนี้ใช้โหมดจำลอง"} />
+      <Card>
+        {rows.map(([what, real, how], i) => (
+          <View key={what} className={`flex-row items-start py-2 ${i ? "border-t border-zinc-200/70 dark:border-night-line" : ""}`}>
+            <View className="flex-1 pr-2">
+              <Text className="text-sm font-semibold text-ink dark:text-white">{what}</Text>
+              <Text className="text-xs leading-5 text-ink-soft dark:text-zinc-400">{how}</Text>
+            </View>
+            <DataTag real={real} />
+          </View>
+        ))}
+        <Text className="mt-2 text-xs leading-5 text-ink-soft dark:text-zinc-500">ทุกราคาในแอปมีป้าย “จริง” หรือ “จำลอง” กำกับไว้</Text>
+      </Card>
+    </>
   );
 }

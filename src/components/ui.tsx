@@ -165,3 +165,12 @@ export function EmptyState({ emoji, title, body }: { emoji: string; title: strin
     </View>
   );
 }
+
+/** Small label that says whether a number is real market data or simulated. */
+export function DataTag({ real, label }: { real: boolean; label?: string }) {
+  return (
+    <View className={`ml-1.5 self-center rounded px-1.5 py-[1px] ${real ? "border border-zinc-900 dark:border-white" : "bg-zinc-200 dark:bg-zinc-700"}`}>
+      <Text className={`text-[10px] font-bold ${real ? "text-ink dark:text-white" : "text-ink-soft dark:text-zinc-300"}`}>{label ?? (real ? "จริง" : "จำลอง")}</Text>
+    </View>
+  );
+}
