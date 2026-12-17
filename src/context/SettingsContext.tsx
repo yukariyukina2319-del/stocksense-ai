@@ -6,6 +6,7 @@ import { DEFAULT_WATCHLIST } from "@/data/stocks";
 import { DEFAULT_LLM_MODEL, createRepository, type ApiKeys, type DataSourceMode, type Repository, type StockProviderId } from "@/services";
 import { getSecret, setSecret } from "@/services/secureStore";
 import type { Holding } from "@/utils/advisor";
+import type { BuyLogEntry } from "@/utils/monthPlan";
 import { DEFAULT_PROFILE, type InvestorProfile, type OtherAsset } from "@/utils/allocation";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -25,6 +26,11 @@ interface Prefs {
   profileSet: boolean;
   otherAssets: OtherAsset[];
   liveQuotes: boolean;
+  buyLog: BuyLogEntry[];
+  /** budget used for each month (YYYY-MM), so leftovers can carry over */
+  monthBudgets: Record<string, number>;
+  /** manual +/- to this month's budget */
+  budgetAdjust: Record<string, number>;
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -42,6 +48,9 @@ const DEFAULT_PREFS: Prefs = {
   profileSet: false,
   otherAssets: [],
   liveQuotes: false,
+  buyLog: [],
+  monthBudgets: {},
+  budgetAdjust: {},
 };
 
 const EMPTY_KEYS: ApiKeys = { finnhub: "", alphaVantage: "", anthropic: "" };

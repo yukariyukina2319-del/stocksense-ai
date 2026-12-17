@@ -53,11 +53,11 @@ function describe(symbol: string): string | null {
   return s.market === "TH" ? `${symbol}: ${s.name}, Stock Exchange of Thailand, price in THB` : `${symbol}: ${s.name}, US-listed, price in USD`;
 }
 
-type Sampler = ((input: string, opts?: Record<string, unknown>) => Promise<{ text: string; sources?: Source[] }>) & {
+export type Sampler = ((input: string, opts?: Record<string, unknown>) => Promise<{ text: string; sources?: Source[] }>) & {
   limits?: () => Promise<{ webSearch?: boolean }>;
 };
 
-async function getSampler(): Promise<Sampler | null> {
+export async function getSampler(): Promise<Sampler | null> {
   const c = (globalThis as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude;
   if (!c?.use) return null;
   try {

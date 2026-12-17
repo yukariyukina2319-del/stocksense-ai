@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { fetchLiveNews, searchNewsUrl, type LiveNews } from "@/services/liveNews";
 import { CausalExplainerCard } from "@/components/CausalExplainerCard";
 import { RichText } from "@/components/RichText";
 import { Screen } from "@/components/Screen";
@@ -56,6 +57,8 @@ export default function NewsScreen() {
 
       {region !== "global" ? <MarketBoard region={region === "all" ? undefined : region} /> : null}
       {region === "all" || region === "global" ? <SectorBoard /> : null}
+
+      <RealNews region={region} />
 
       <Text className="mb-2 mt-6 text-lg font-bold text-ink dark:text-white">
         ข่าว{region === "all" ? "ทุกภูมิภาค" : REGION_META[region].label}
@@ -113,6 +116,12 @@ function NewsCard({ news, expanded, onToggle }: { news: NewsItem; expanded: bool
         <CollapsedSummary news={news} />
       )}
 
+      <Pressable onPress={() => Linking.openURL(news.url && /^https:\/\//.test(news.url) ? news.url : searchNewsUrl(news.headline))} className="mb-2 flex-row items-center">
+        <Text className="text-sm font-semibold text-ink underline dark:text-zinc-200">
+          {news.url ? "อ่านข่าวต้นทาง" : "ค้นข่าวนี้ใน Google News"}
+        </Text>
+        <Text className="ml-1 text-sm text-ink-soft">↗</Text>
+      </Pressable>
       <Pressable onPress={onToggle} className="mt-1 items-center rounded-2xl bg-zinc-100 py-3 dark:bg-night" accessibilityRole="button">
         <Text className="text-sm font-bold text-brand-600 dark:text-brand-100">
           {expanded ? "ย่อลง ▲" : "ดูเหตุผลและข้อควรระวัง ▼"}
@@ -234,5 +243,48 @@ function SectorRow({ s }: { s: SectorTrend }) {
         </>
       ) : null}
     </Pressable>
+  );
+}
+
+function RealNews({ region }: { region: RegionFilter }) {
+  const [state, setState] = useState<{ status: "idle" | "loading" | "ok" | "error"; items: LiveNews[]; error?: string; for?: RegionFilter }>({ status: "idle", items: [] });
+  const load = async () => {
+    setState({ status: "loading", items: [] });
+    try {
+      const r = await fetchLiveNews(region);
+      setState({ status: r.items.length ? "ok" : "error", items: r.items, error: r.items.length ? undefined : "ไม่พบข่าวที่มีลิงก์", for: region });
+    } catch (e) {
+      const err = e as { code?: string; message?: string };
+      setState({ status: "error", items: [], error: err.code === "rate_limited" ? "ใช้งานถี่เกินไป ลองใหม่ภายหลัง" : (err.message ?? "เกิดข้อผิดพลาด") });
+    }
+  };
+  const stale = state.for && state.for !== region;
+  return (
+    <Card className="mt-4">
+      <View className="flex-row items-center">
+        <Text className="flex-1 text-[15px] font-bold text-ink dark:text-white">ข่าวจริงล่าสุด{region === "all" ? "" : REGION_META[region].label}</Text>
+        <Pressable onPress={load} disabled={state.status === "loading"} className="rounded-full bg-zinc-900 px-3 py-1.5 dark:bg-white">
+          <Text className="text-[13px] font-semibold text-white dark:text-zinc-900">
+            {state.status === "loading" ? "กำลังค้น…" : state.status === "idle" || stale ? "ค้นข่าวจริง" : "ค้นใหม่"}
+          </Text>
+        </Pressable>
+      </View>
+      <Text className="mt-1 text-xs leading-5 text-ink-soft dark:text-zinc-500">
+        Claude ค้นข่าว 48 ชั่วโมงล่าสุดจากเว็บ พร้อมลิงก์ต้นทาง (ใช้โควตา Claude ของคุณ ครั้งแรกจะถามขออนุญาต)
+      </Text>
+      {state.status === "loading" ? <ActivityIndicator className="my-4" /> : null}
+      {state.status === "error" ? <Text className="mt-2 text-sm text-bear">{state.error}</Text> : null}
+      {!stale
+        ? state.items.map((n) => (
+            <Pressable key={n.url} onPress={() => Linking.openURL(n.url)} className="mt-3 border-t border-zinc-200/70 pt-3 dark:border-night-line">
+              <Text className="text-[15px] font-semibold leading-6 text-ink dark:text-white">
+                <Text className={n.sentiment === "bullish" ? "text-bull" : n.sentiment === "bearish" ? "text-bear" : "text-ink-soft"}>●</Text> {n.headline}
+              </Text>
+              <Text className="mt-1 text-sm leading-6 text-ink-soft dark:text-zinc-400">{n.summary}</Text>
+              <Text className="mt-1 text-xs font-semibold text-ink underline dark:text-zinc-300">{n.source || "อ่านต่อ"} ↗</Text>
+            </Pressable>
+          ))
+        : null}
+    </Card>
   );
 }

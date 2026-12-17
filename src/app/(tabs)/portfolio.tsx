@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
+import { MonthPlanCard } from "@/components/MonthPlanCard";
 import { Screen } from "@/components/Screen";
 import { REFRESH_MS, useAsync } from "@/context/useAsync";
 import { useSettings } from "@/context/SettingsContext";
@@ -64,7 +65,7 @@ export default function PortfolioScreen() {
         options={[
           { value: "overview", label: "ภาพรวม" },
           { value: "plan", label: "แผนเงิน" },
-          { value: "today", label: "ซื้อ/ขายวันนี้" },
+          { value: "today", label: "ซื้อ/ขาย" },
         ]}
       />
 
@@ -329,7 +330,7 @@ export default function PortfolioScreen() {
 const SHORT: Record<AssetClass, string> = { cash: "เงินฝาก", bond: "ตราสารหนี้", thaiEquity: "หุ้นไทย", globalEquity: "หุ้นต่างประเทศ", gold: "ทองคำ" };
 
 function TodayTab({ stocks, news, equityBudget, money, totalTHB }: { totalTHB: number; stocks: StockProfile[]; news: Parameters<typeof buildPlan>[1]; equityBudget: number; money?: MoneyPlan }) {
-  const { holdings } = useSettings();
+  const { holdings, profile } = useSettings();
   const single = stocks.filter((s) => !isFund(s));
   const plan = buildPlan(single, news, holdings, equityBudget, totalTHB);
   const buys = plan.filter((p) => p.action === "buy");
@@ -364,6 +365,7 @@ function TodayTab({ stocks, news, equityBudget, money, totalTHB }: { totalTHB: n
 
   return (
     <>
+      {money ? <MonthPlanCard recs={recommend(profile, money, stocks, news, holdings)} stocks={stocks} /> : null}
       <View className={`${CARD} mt-4 p-4`}>
         <Text className="text-[15px] leading-6 text-ink dark:text-zinc-200">
           {trims.length ? `ควรขายบางส่วน ${trims.length} ตัว · ` : ""}
